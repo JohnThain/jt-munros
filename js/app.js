@@ -4,6 +4,8 @@
 // Ordnance Survey raster mapping.
 // =====================================================
 
+//console.log(typeof L.GPX);
+
 const crs = new L.Proj.CRS(
     'EPSG:27700',
     '+proj=tmerc +lat_0=49 +lon_0=-2 +k=0.9996012717 ' +
@@ -52,6 +54,7 @@ L.control.scale({
 // Layer used to store all Munro markers.
 
 let munroLayer;
+let gpxLayer = null;
 
 // =====================================================
 // Ordnance Survey Leisure Mapping
@@ -306,6 +309,10 @@ fetch('data/munros.geojson')
 
 						try {
 
+							console.log(navigator);
+							console.log(navigator.clipboard);
+							console.log(this.dataset.shareUrl);
+
 							await navigator.clipboard.writeText(
 								this.dataset.shareUrl
 							);
@@ -324,6 +331,9 @@ fetch('data/munros.geojson')
 								'Clipboard copy failed',
 								err
 							);
+							
+							alert('Clipboard copy failed: ' + err);
+							
 						}
 					}
 				);
@@ -477,6 +487,48 @@ document.getElementById('help-close').addEventListener('click', function () {
     document.getElementById('help-panel').style.display = 'none';
 });
 
+// =====================================================
+// GPX Route Control
+// Test for click on GPX Button
+// =====================================================
+
+document.getElementById('gpx-button').addEventListener('click', function () {
+
+    if (gpxLayer) {
+
+        map.removeLayer(gpxLayer);
+        gpxLayer = null;
+
+        return;
+    }
+
+    document.getElementById('gpx-file-input').click();
+
+});
+
+document.getElementById('gpx-file-input').addEventListener('change', function () {
+
+    const file = this.files[0];
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+        console.log('GPX file read successfully');
+		
+		gpxLayer = new L.GPX(e.target.result, {
+			async: true
+		});
+
+		gpxLayer.on('loaded', function(e) {
+			map.fitBounds(e.target.getBounds());
+		});
+
+		gpxLayer.addTo(map);
+    };
+
+    reader.readAsText(file);
+
+});
 
 // =====================================================
 // Locate Me

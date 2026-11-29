@@ -96,6 +96,21 @@
 	</div>
 
 	<!-- ==================================================
+     Add/Remove GPX Control
+     Add/Remove GPX Route.
+     ================================================== -->
+
+	<div id="gpx-button" class="leaflet-bar"
+		title="Add/Remove GPX Route">
+
+		<img src="images/add-remove-route.svg"
+			 alt="GPX Route">
+
+	</div>
+
+	<input type="file" id="gpx-file-input" accept=".gpx" style="display:none;">
+
+	<!-- ==================================================
      Help Panel
      Application help and usage instructions.
      ================================================== -->
@@ -189,6 +204,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.11.0/proj4.js"></script>
 
     <script src="https://unpkg.com/proj4leaflet@1.0.2/src/proj4leaflet.js"></script>
+	
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-gpx/1.7.0/gpx.min.js"></script>
 
     <script src="js/app.js"></script>
 
