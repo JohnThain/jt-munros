@@ -4,8 +4,6 @@
 // Ordnance Survey raster mapping.
 // =====================================================
 
-//console.log(typeof L.GPX);
-
 const crs = new L.Proj.CRS(
     'EPSG:27700',
     '+proj=tmerc +lat_0=49 +lon_0=-2 +k=0.9996012717 ' +
@@ -309,10 +307,6 @@ fetch('data/munros.geojson')
 
 						try {
 
-							console.log(navigator);
-							console.log(navigator.clipboard);
-							console.log(this.dataset.shareUrl);
-
 							await navigator.clipboard.writeText(
 								this.dataset.shareUrl
 							);
@@ -516,7 +510,12 @@ document.getElementById('gpx-file-input').addEventListener('change', function ()
         console.log('GPX file read successfully');
 		
 		gpxLayer = new L.GPX(e.target.result, {
-			async: true
+			async: true,
+			polyline_options: {
+				color: '#cc00cc',
+				weight: 5,
+				opacity: 0.7
+			}
 		});
 
 		gpxLayer.on('loaded', function(e) {
