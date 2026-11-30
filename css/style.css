@@ -23,7 +23,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 15px;
+    padding: 0 12px;
 }
 
 #header-title {
@@ -244,7 +244,7 @@ body {
 
 /* =====================================================
    SVG Control Buttons
-   Help and Locate Me controls.
+   Help and Locate Me and GPX controls.
 ===================================================== */
 
 #help-button {
@@ -290,6 +290,30 @@ body {
 }
 
 #locate-button img {
+    width: 20px;
+    height: 20px;
+    margin-top: 5px;
+}
+
+#gpx-button {
+    position: absolute;
+    top: 205px;
+    left: 12px;
+    z-index: 1000;
+    width: 30px;
+    height: 30px;
+    background: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: center;
+}
+
+#gpx-button:hover {
+    background: #f4f4f4;
+}
+
+#gpx-button img {
     width: 20px;
     height: 20px;
     margin-top: 5px;

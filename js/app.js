@@ -52,6 +52,7 @@ L.control.scale({
 // Layer used to store all Munro markers.
 
 let munroLayer;
+let gpxLayer = null;
 
 // =====================================================
 // Ordnance Survey Leisure Mapping
@@ -324,6 +325,9 @@ fetch('data/munros.geojson')
 								'Clipboard copy failed',
 								err
 							);
+							
+							alert('Clipboard copy failed: ' + err);
+							
 						}
 					}
 				);
@@ -477,6 +481,53 @@ document.getElementById('help-close').addEventListener('click', function () {
     document.getElementById('help-panel').style.display = 'none';
 });
 
+// =====================================================
+// GPX Route Control
+// Test for click on GPX Button
+// =====================================================
+
+document.getElementById('gpx-button').addEventListener('click', function () {
+
+    if (gpxLayer) {
+
+        map.removeLayer(gpxLayer);
+        gpxLayer = null;
+
+        return;
+    }
+
+    document.getElementById('gpx-file-input').click();
+
+});
+
+document.getElementById('gpx-file-input').addEventListener('change', function () {
+
+    const file = this.files[0];
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+        console.log('GPX file read successfully');
+		
+		gpxLayer = new L.GPX(e.target.result, {
+			async: true,
+			polyline_options: {
+				color: '#cc00cc',
+				weight: 5,
+				opacity: 0.7
+			}
+		});
+
+		gpxLayer.on('loaded', function(e) {
+			map.fitBounds(e.target.getBounds());
+		});
+
+		gpxLayer.addTo(map);
+    };
+
+    reader.readAsText(file);
+
+});
 
 // =====================================================
 // Locate Me
