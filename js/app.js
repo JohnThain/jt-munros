@@ -236,6 +236,11 @@ fetch('data/munros.geojson')
                         <strong>Height:</strong>
                         ${p.height} m
                     </p>
+					
+					<p>
+						<strong>Potentially Visible Munros:</strong>
+						${p.vis_munros}
+					</p>
 
 					${p.section_name ? `
 					<p>
