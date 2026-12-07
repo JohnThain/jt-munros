@@ -149,6 +149,43 @@ function createTriangleIcon(colour) {
 
 }
 
+// =====================================================
+// Future enhancement:
+// Experimental triangular selection halos.
+// =====================================================
+
+/*function createSelectionTriangleIcon() {
+
+    return L.divIcon({
+        className: '',
+        html: `
+            <div style="
+                width:0;
+                height:0;
+                border-left:12px solid transparent;
+                border-right:12px solid transparent;
+                border-bottom:20px solid #ffff00;
+                position:relative;
+            ">
+                <div style="
+                    position:absolute;
+                    left:-9px;
+                    top:4px;
+                    width:0;
+                    height:0;
+                    border-left:9px solid transparent;
+                    border-right:9px solid transparent;
+                    border-bottom:15px solid transparent;
+                ">
+                </div>
+            </div>
+        `,
+        iconSize: [24, 20],
+        iconAnchor: [12, 20]
+    });
+
+}*/
+
 // Create URL-friendly version of a Munro name.
 function munroToSlug(name) {
     return name
@@ -332,6 +369,7 @@ fetch('data/munros.geojson')
 					async function (e) {
 
 						e.preventDefault();
+						map.closePopup();
 
 						try {
 
@@ -474,6 +512,11 @@ document.addEventListener('click', function (e) {
 				weight: 3,
 				fillOpacity: 0
 			}).addTo(selectionLayer);
+			
+			/*L.marker(latlng, {
+				icon: createSelectionTriangleIcon(),
+				interactive: false
+			}).addTo(selectionLayer);*/
 
 		});
 
@@ -517,6 +560,7 @@ document.addEventListener('click', function (e) {
 		}
 
 		e.preventDefault();
+		map.closePopup();
 
 		const area = e.target.dataset.area;
 
@@ -543,6 +587,11 @@ document.addEventListener('click', function (e) {
 				weight: 3,
 				fillOpacity: 0
 			}).addTo(selectionLayer);
+			
+			/*L.marker(latlng, {
+				icon: createSelectionTriangleIcon(),
+				interactive: false
+			}).addTo(selectionLayer);*/
 
 		});
 		
