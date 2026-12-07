@@ -52,6 +52,8 @@ L.control.scale({
 // Layer used to store all Munro markers.
 
 let munroLayer;
+let munroData;
+let selectionLayer;
 let gpxLayer = null;
 
 // =====================================================
@@ -105,8 +107,10 @@ function getMarkerColour(feature) {
     return '#cc0000';
 }
 
+// =====================================================
 // Create a custom Munro marker using a coloured
 // triangular summit symbol.
+// =====================================================
 
 function createTriangleIcon(colour) {
 
@@ -167,6 +171,8 @@ fetch('data/munros.geojson')
     .then(response => response.json())
 
     .then(data => {
+
+		munroData = data;
 
         munroLayer = L.layerGroup();
 
@@ -245,13 +251,21 @@ fetch('data/munros.geojson')
 					${p.section_name ? `
 					<p>
 						<strong>SMC Section:</strong>
-						${p.section_name}
+						<a href="#"
+						   class="smc-section-link"
+						   data-section="${p.section_name}">
+						   ${p.section_name}
+						</a>
 					</p>` : ''}
 
 					${p.mwis_area ? `
 					<p>
 						<strong>MWIS Area:</strong>
-						${p.mwis_area}
+						<a href="#"
+						   class="mwis-area-link"
+						   data-area="${p.mwis_area}">
+						   ${p.mwis_area}
+						</a>
 					</p>` : ''}
 
                     <p>
@@ -287,6 +301,15 @@ fetch('data/munros.geojson')
                 </div>
 
             `;
+
+			marker.on('click', function () {
+
+				if (selectionLayer) {
+					map.removeLayer(selectionLayer);
+					selectionLayer = null;
+				}
+
+			});
 
             marker.bindPopup(
                 popupHtml,
@@ -396,6 +419,165 @@ document.addEventListener('click', function (e) {
         overlay.style.display =
             'block';
     }
+
+});
+
+// =====================================================
+// Clear SMC/MWIS selection.
+// =====================================================
+
+map.on('click', function () {
+
+    if (selectionLayer) {
+        map.removeLayer(selectionLayer);
+        selectionLayer = null;
+    }
+
+});
+
+// =====================================================
+// SMC Section/MWIS Area hyperlink clicked.
+// =====================================================
+
+document.addEventListener('click', function (e) {
+	
+    if (e.target.classList.contains('smc-section-link')) {
+		
+		if (selectionLayer) {
+			map.removeLayer(selectionLayer);
+		}
+		
+		e.preventDefault();
+
+		const section = e.target.dataset.section;
+
+		const matches = munroData.features.filter(
+			f => f.properties.section_name === section
+		);
+
+		selectionLayer = L.layerGroup();
+
+		matches.forEach(feature => {
+
+			const coords = feature.geometry.coordinates;
+
+			const latlng = map.options.crs.unproject(
+				L.point(
+					coords[0],
+					coords[1]
+				)
+			);
+
+			L.circleMarker(latlng, {
+				radius: 12,
+				color: '#ffff00',
+				weight: 3,
+				fillOpacity: 0
+			}).addTo(selectionLayer);
+
+		});
+
+		selectionLayer.addTo(map);
+		
+		map.closePopup();
+
+		const bounds = L.latLngBounds();
+
+		matches.forEach(feature => {
+
+			const coords = feature.geometry.coordinates;
+
+			const latlng = map.options.crs.unproject(
+				L.point(
+					coords[0],
+					coords[1]
+				)
+			);
+
+			bounds.extend(latlng);
+
+		});
+
+		map.fitBounds(bounds, {
+			padding: [20, 20]
+		});
+
+		console.log(
+			'SMC:',
+			section,
+			'Matches:',
+			matches.length
+		);
+	}
+
+	if (e.target.classList.contains('mwis-area-link')) {
+
+		if (selectionLayer) {
+			map.removeLayer(selectionLayer);
+		}
+
+		e.preventDefault();
+
+		const area = e.target.dataset.area;
+
+		const matches = munroData.features.filter(
+			f => f.properties.mwis_area === area
+		);
+
+		selectionLayer = L.layerGroup();
+		
+		matches.forEach(feature => {
+
+			const coords = feature.geometry.coordinates;
+
+			const latlng = map.options.crs.unproject(
+				L.point(
+					coords[0],
+					coords[1]
+				)
+			);
+
+			L.circleMarker(latlng, {
+				radius: 12,
+				color: '#ffff00',
+				weight: 3,
+				fillOpacity: 0
+			}).addTo(selectionLayer);
+
+		});
+		
+		selectionLayer.addTo(map);
+		
+		map.closePopup();
+		
+		const bounds = L.latLngBounds();
+
+		matches.forEach(feature => {
+
+			const coords = feature.geometry.coordinates;
+
+			const latlng = map.options.crs.unproject(
+				L.point(
+					coords[0],
+					coords[1]
+				)
+			);
+
+			bounds.extend(latlng);
+
+		});
+
+		map.fitBounds(bounds, {
+			padding: [20, 20]
+		});
+		
+		console.log(
+			'MWIS:',
+			area,
+			'Matches:',
+			matches.length
+		);
+	}
 
 });
 
