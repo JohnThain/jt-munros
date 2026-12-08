@@ -856,6 +856,8 @@ function updateTrackingDisplay(latlng, accuracy) {
         fillColor: '#136aec',
         fillOpacity: 0.15
     }).addTo(map);
+	
+	map.panTo(latlng);
 
 }
 
