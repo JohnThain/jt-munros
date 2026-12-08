@@ -770,9 +770,6 @@ document.getElementById('gpx-file-input').addEventListener('change', function ()
 // Store and display the user's location and accuracy.
 // =====================================================
 
-let locationMarker;
-let accuracyCircle;
-
 document.getElementById('locate-button').addEventListener('click', function () {
 
     map.locate({
@@ -783,13 +780,17 @@ document.getElementById('locate-button').addEventListener('click', function () {
 
 });
 
+let locationMarker;
+let accuracyCircle;
+let trackingActive = false;
+let watchId = null;
 
 // =====================================================
-// Location Found
-// Display the user's position and an accuracy circle.
+// Update Location Display
+// Shared by Locate Me and Track Me.
 // =====================================================
 
-map.on('locationfound', function (e) {
+function updateLocationDisplay(latlng, accuracy) {
 
     if (locationMarker) {
         map.removeLayer(locationMarker);
@@ -799,37 +800,99 @@ map.on('locationfound', function (e) {
         map.removeLayer(accuracyCircle);
     }
 
-    locationMarker = L.marker(e.latlng)
+    locationMarker = L.marker(latlng)
         .addTo(map)
         .bindPopup(
             '<strong>Your Location</strong><br>' +
             'Accuracy: ' +
-            Math.round(e.accuracy) +
+            Math.round(accuracy) +
             ' m'
         );
 
-    accuracyCircle = L.circle(e.latlng, {
-        radius: e.accuracy,
+    accuracyCircle = L.circle(latlng, {
+        radius: accuracy,
         color: '#136aec',
         fillColor: '#136aec',
         fillOpacity: 0.15
     }).addTo(map);
+}
+
+// =====================================================
+// Location Found
+// Display the user's position and an accuracy circle.
+// =====================================================
+
+map.on('locationfound', function (e) {
+
+    updateLocationDisplay(
+        e.latlng,
+        e.accuracy
+    );
 
     locationMarker.openPopup();
+
 });
 
+document.getElementById('track-button').addEventListener('click', function () {
+	
+	const trackButton =
+        document.getElementById('track-button');
+	
+    if (!trackingActive) {
 
-// =====================================================
-// Location Error Handling
-// Display any browser geolocation errors.
-// =====================================================
+        trackingActive = true;
 
-map.on('locationerror', function (e) {
+		trackButton.style.background = '#dff0d8';
+		trackButton.title = 'Stop live tracking';
 
-    console.log(e);
+        watchId = navigator.geolocation.watchPosition(
+            function (position) {
 
-    alert(
-        'Location error: ' + e.message
-    );
+                const latlng = L.latLng(
+					position.coords.latitude,
+					position.coords.longitude
+				);
+				
+				console.log(
+					'Tracking update:',
+					position.coords.latitude,
+					position.coords.longitude
+				);
+				
+				updateLocationDisplay(
+					latlng,
+					position.coords.accuracy
+				);
+
+            },
+            function (error) {
+
+                console.error(
+                    'Tracking error:',
+                    error.message
+                );
+
+            },
+            {
+                enableHighAccuracy: true
+            }
+        );
+
+        console.log('Start tracking');
+
+    } else {
+
+        trackingActive = false;
+				
+		trackButton.style.background = 'white';
+		trackButton.title = 'Start live tracking';
+
+        navigator.geolocation.clearWatch(watchId);
+
+        watchId = null;
+
+        console.log('Stop tracking');
+
+    }
 
 });
