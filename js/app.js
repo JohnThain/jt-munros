@@ -787,7 +787,6 @@ let watchId = null;
 
 // =====================================================
 // Update Location Display
-// Shared by Locate Me and Track Me.
 // =====================================================
 
 function updateLocationDisplay(latlng, accuracy) {
@@ -815,6 +814,49 @@ function updateLocationDisplay(latlng, accuracy) {
         fillColor: '#136aec',
         fillOpacity: 0.15
     }).addTo(map);
+}
+
+// =====================================================
+// Update Tracking Display
+// =====================================================
+
+function updateTrackingDisplay(latlng, accuracy) {
+
+    let markerRadius;
+
+    if (accuracy <= 10) {
+        markerRadius = 6;
+    } else if (accuracy <= 20) {
+        markerRadius = 8;
+    } else if (accuracy <= 50) {
+        markerRadius = 10;
+    } else {
+        markerRadius = 12;
+    }
+
+    if (locationMarker) {
+        map.removeLayer(locationMarker);
+    }
+
+    if (accuracyCircle) {
+        map.removeLayer(accuracyCircle);
+    }
+
+    locationMarker = L.circleMarker(latlng, {
+        radius: markerRadius,
+        color: '#136aec',
+        weight: 2,
+        fillColor: '#136aec',
+        fillOpacity: 0.6
+    }).addTo(map);
+
+    accuracyCircle = L.circle(latlng, {
+        radius: accuracy,
+        color: '#136aec',
+        fillColor: '#136aec',
+        fillOpacity: 0.15
+    }).addTo(map);
+
 }
 
 // =====================================================
@@ -859,7 +901,7 @@ document.getElementById('track-button').addEventListener('click', function () {
 					position.coords.longitude
 				);
 				
-				updateLocationDisplay(
+				updateTrackingDisplay(
 					latlng,
 					position.coords.accuracy
 				);
