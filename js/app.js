@@ -782,6 +782,7 @@ document.getElementById('locate-button').addEventListener('click', function () {
 
 let locationMarker;
 let accuracyCircle;
+let currentElevation = null;
 let trackingActive = false;
 let watchId = null;
 
@@ -802,11 +803,14 @@ function updateLocationDisplay(latlng, accuracy) {
     locationMarker = L.marker(latlng)
         .addTo(map)
         .bindPopup(
-            '<strong>Your Location</strong><br>' +
-            'Accuracy: ' +
-            Math.round(accuracy) +
-            ' m'
-        );
+			'<strong>Tracking Position</strong><br>' +
+			(currentElevation !== null
+				? 'Elevation: ' + currentElevation + ' m<br>'
+				: '') +
+			'Accuracy: ' +
+			Math.round(accuracy) +
+			' m'
+	);
 
     accuracyCircle = L.circle(latlng, {
         radius: accuracy,
@@ -904,17 +908,17 @@ document.getElementById('track-button').addEventListener('click', function () {
 				);
 				
 				fetch(
-					`https://api.opentopodata.org/v1/srtm30m?locations=${position.coords.latitude},${position.coords.longitude}`
+					`https://api.open-elevation.com/api/v1/lookup?locations=${position.coords.latitude},${position.coords.longitude}`
 				)
 				.then(response => response.json())
 				.then(data => {
 
-					const elevation =
-						data.results[0].elevation;
+					currentElevation =
+						Math.round(data.results[0].elevation);
 
 					console.log(
 						'Elevation:',
-						elevation,
+						currentElevation,
 						'm'
 					);
 
