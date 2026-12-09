@@ -903,6 +903,29 @@ document.getElementById('track-button').addEventListener('click', function () {
 					position.coords.longitude
 				);
 				
+				fetch(
+					`https://api.opentopodata.org/v1/srtm30m?locations=${position.coords.latitude},${position.coords.longitude}`
+				)
+				.then(response => response.json())
+				.then(data => {
+
+					const elevation =
+						data.results[0].elevation;
+
+					console.log(
+						'Elevation:',
+						elevation,
+						'm'
+					);
+
+				})
+				.catch(error => {
+					console.error(
+						'Elevation lookup failed:',
+						error
+					);
+				});
+
 				updateTrackingDisplay(
 					latlng,
 					position.coords.accuracy
