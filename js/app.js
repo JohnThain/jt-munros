@@ -821,6 +821,36 @@ function updateLocationDisplay(latlng, accuracy) {
 }
 
 // =====================================================
+// Get Elevation for Current Location from 
+// open-elevation.com
+// =====================================================
+
+async function fetchElevation(lat, lon) {
+
+    try {
+
+        const response = await fetch(
+            `https://api.open-elevation.com/api/v1/lookup?locations=${lat},${lon}`
+        );
+
+        const data = await response.json();
+
+        return Math.round(
+            data.results[0].elevation
+        );
+
+    } catch (error) {
+
+        console.error(
+            'Elevation lookup failed:',
+            error
+        );
+
+        return null;
+    }
+}
+
+// =====================================================
 // Update Tracking Display
 // =====================================================
 
@@ -872,70 +902,69 @@ function updateTrackingDisplay(latlng, accuracy) {
 
 map.on('locationfound', function (e) {
 
-    updateLocationDisplay(
-        e.latlng,
-        e.accuracy
-    );
+    fetchElevation(
+        e.latlng.lat,
+        e.latlng.lng
+    )
+    .then(elevation => {
 
-    locationMarker.openPopup();
+        currentElevation = elevation;
+
+        updateLocationDisplay(
+            e.latlng,
+            e.accuracy
+        );
+
+        locationMarker.openPopup();
+
+    });
 
 });
 
 document.getElementById('track-button').addEventListener('click', function () {
-	
-	const trackButton =
+
+    const trackButton =
         document.getElementById('track-button');
-	
+
     if (!trackingActive) {
 
         trackingActive = true;
 
-		trackButton.style.background = '#dff0d8';
-		trackButton.title = 'Stop live tracking';
+        trackButton.style.background = '#dff0d8';
+        trackButton.title = 'Stop live tracking';
 
         watchId = navigator.geolocation.watchPosition(
+
             function (position) {
 
                 const latlng = L.latLng(
-					position.coords.latitude,
-					position.coords.longitude
-				);
-				
-				console.log(
-					'Tracking update:',
-					position.coords.latitude,
-					position.coords.longitude
-				);
-				
-				fetch(
-					`https://api.open-elevation.com/api/v1/lookup?locations=${position.coords.latitude},${position.coords.longitude}`
-				)
-				.then(response => response.json())
-				.then(data => {
+                    position.coords.latitude,
+                    position.coords.longitude
+                );
 
-					currentElevation =
-						Math.round(data.results[0].elevation);
+                console.log(
+                    'Tracking update:',
+                    position.coords.latitude,
+                    position.coords.longitude
+                );
 
-					console.log(
-						'Elevation:',
-						currentElevation,
-						'm'
-					);
+                fetchElevation(
+                    position.coords.latitude,
+                    position.coords.longitude
+                )
+                .then(elevation => {
 
-				})
-				.catch(error => {
-					console.error(
-						'Elevation lookup failed:',
-						error
-					);
-				});
+                    currentElevation = elevation;
 
-				updateTrackingDisplay(
-					latlng,
-					position.coords.accuracy
-				);
+                    updateTrackingDisplay(
+                        latlng,
+                        position.coords.accuracy
+                    );
+
+                });
 
             },
+
             function (error) {
 
                 console.error(
@@ -944,9 +973,11 @@ document.getElementById('track-button').addEventListener('click', function () {
                 );
 
             },
+
             {
                 enableHighAccuracy: true
             }
+
         );
 
         console.log('Start tracking');
@@ -954,9 +985,9 @@ document.getElementById('track-button').addEventListener('click', function () {
     } else {
 
         trackingActive = false;
-				
-		trackButton.style.background = 'white';
-		trackButton.title = 'Start live tracking';
+
+        trackButton.style.background = 'white';
+        trackButton.title = 'Start live tracking';
 
         navigator.geolocation.clearWatch(watchId);
 
