@@ -186,6 +186,21 @@ function createTriangleIcon(colour) {
 
 }*/
 
+// =====================================================
+// Create a custom tracking marker using a light blue
+// arrowhead with while outline symbol.
+// =====================================================
+
+function createTrackingIcon() {
+
+    return L.icon({
+        iconUrl: 'images/nav-arrow.svg',
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+    });
+
+}
+
 // Create URL-friendly version of a Munro name.
 function munroToSlug(name) {
     return name
@@ -785,6 +800,8 @@ let accuracyCircle;
 let currentElevation = null;
 let trackingActive = false;
 let watchId = null;
+let trackingActive = false;
+let watchId = null;
 
 // =====================================================
 // Update Location Display
@@ -851,6 +868,39 @@ async function fetchElevation(lat, lon) {
 }
 
 // =====================================================
+// Calculate Bearing - that user is walking in
+// =====================================================
+
+function calculateBearing(start, end) {
+
+    const lat1 = start.lat * Math.PI / 180;
+    const lat2 = end.lat * Math.PI / 180;
+
+    const dLon =
+        (end.lng - start.lng) *
+        Math.PI / 180;
+
+    const y = Math.sin(dLon) * Math.cos(lat2);
+
+    const x =
+        Math.cos(lat1) *
+        Math.sin(lat2) -
+        Math.sin(lat1) *
+        Math.cos(lat2) *
+        Math.cos(dLon);
+
+    let bearing =
+        Math.atan2(y, x) *
+        180 / Math.PI;
+
+    bearing =
+        (bearing + 360) % 360;
+
+    return bearing;
+
+}
+
+// =====================================================
 // Update Tracking Display
 // =====================================================
 
@@ -876,13 +926,17 @@ function updateTrackingDisplay(latlng, accuracy) {
         map.removeLayer(accuracyCircle);
     }
 
-    locationMarker = L.circleMarker(latlng, {
+    /*locationMarker = L.circleMarker(latlng, {
         radius: markerRadius,
         color: '#136aec',
         weight: 2,
         fillColor: '#136aec',
         fillOpacity: 0.6
-    }).addTo(map);
+    }).addTo(map);*/
+	
+	locationMarker = L.marker(latlng, {
+		icon: createTrackingIcon()
+	}).addTo(map);
 
     accuracyCircle = L.circle(latlng, {
         radius: accuracy,
@@ -941,6 +995,23 @@ document.getElementById('track-button').addEventListener('click', function () {
                     position.coords.latitude,
                     position.coords.longitude
                 );
+				
+				if (previousLatLng) {
+
+					currentBearing =
+						calculateBearing(
+							previousLatLng,
+							latlng
+						);
+
+				}
+
+				previousLatLng = latlng;
+				
+				console.log(
+					'Bearing:',
+					Math.round(currentBearing)
+				);
 
                 console.log(
                     'Tracking update:',
