@@ -800,6 +800,8 @@ let accuracyCircle;
 let currentElevation = null;
 let trackingActive = false;
 let watchId = null;
+let previousLatLng = null;
+let currentBearing = 0;
 
 // =====================================================
 // Update Location Display
