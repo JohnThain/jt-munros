@@ -206,8 +206,8 @@ function createTrackingIcon(rotation) {
                 "
             >
         `,
-        iconSize: [32, 32],
-        iconAnchor: [16, 16]
+        iconSize: [40, 40],
+        iconAnchor: [20, 20]
     });
 
 }
