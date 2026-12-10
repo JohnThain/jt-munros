@@ -191,10 +191,21 @@ function createTriangleIcon(colour) {
 // arrowhead with while outline symbol.
 // =====================================================
 
-function createTrackingIcon() {
+function createTrackingIcon(rotation) {
 
-    return L.icon({
-        iconUrl: 'images/nav-arrow.svg',
+    return L.divIcon({
+        className: '',
+        html: `
+            <img
+                src="images/nav-arrow.svg"
+                style="
+                    width: 24px;
+                    height: 24px;
+                    transform: rotate(${rotation}deg);
+                    transform-origin: center center;
+                "
+            >
+        `,
         iconSize: [24, 24],
         iconAnchor: [12, 12]
     });
@@ -935,7 +946,7 @@ function updateTrackingDisplay(latlng, accuracy) {
     }).addTo(map);*/
 	
 	locationMarker = L.marker(latlng, {
-		icon: createTrackingIcon()
+		icon: createTrackingIcon(currentBearing)
 	}).addTo(map);
 
     accuracyCircle = L.circle(latlng, {
