@@ -212,7 +212,10 @@ function createTrackingIcon(rotation) {
 
 }
 
+// =====================================================
 // Create URL-friendly version of a Munro name.
+// =====================================================
+
 function munroToSlug(name) {
     return name
         .toLowerCase()
@@ -720,7 +723,9 @@ document.getElementById('search-button').addEventListener('click', function () {
     });
 });
 
+// =====================================================
 // Allow Enter key to trigger a search.
+// =====================================================
 
 document.getElementById('search-input').addEventListener('keydown', function (e) {
 
@@ -837,7 +842,7 @@ function updateLocationDisplay(latlng, accuracy) {
     locationMarker = L.marker(latlng)
         .addTo(map)
         .bindPopup(
-			'<strong>Tracking Position</strong><br>' +
+			'<strong>Your Location</strong><br>' +
 			(currentElevation !== null
 				? 'Elevation: ' + currentElevation + ' m<br>'
 				: '') +
@@ -856,7 +861,7 @@ function updateLocationDisplay(latlng, accuracy) {
 
 // =====================================================
 // Get Elevation for Current Location from 
-// open-elevation.com
+// open-meteo.com
 // =====================================================
 
 async function fetchElevation(lat, lon) {
@@ -864,18 +869,22 @@ async function fetchElevation(lat, lon) {
     try {
 
         const response = await fetch(
-            `https://api.open-elevation.com/api/v1/lookup?locations=${lat},${lon}`
+            `https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lon}`
         );
 
         const data = await response.json();
 
-		if (!response.ok || !data.results || !data.results.length) {
-			return null;
-		}
+        if (
+            !response.ok ||
+            !data.elevation ||
+            data.elevation.length === 0
+        ) {
+            return null;
+        }
 
-		return Math.round(
-			data.results[0].elevation
-		);
+        return Math.round(
+            data.elevation[0]
+        );
 
     } catch (error) {
 
@@ -889,7 +898,7 @@ async function fetchElevation(lat, lon) {
 }
 
 // =====================================================
-// Calculate Bearing - that user is walking in
+// Calculate Bearing - that user is walking on
 // =====================================================
 
 function calculateBearing(start, end) {
@@ -946,20 +955,12 @@ function updateTrackingDisplay(latlng, accuracy) {
     if (accuracyCircle) {
         map.removeLayer(accuracyCircle);
     }
-
-    /*locationMarker = L.circleMarker(latlng, {
-        radius: markerRadius,
-        color: '#136aec',
-        weight: 2,
-        fillColor: '#136aec',
-        fillOpacity: 0.6
-    }).addTo(map);*/
 	
 	locationMarker = L.marker(latlng, {
+		//high layer priority to draw on top start/end route markers
+		zIndexOffset: 10000, 
 		icon: createTrackingIcon(currentBearing)
 	}).addTo(map);
-	
-	/*locationMarker.bringToFront();*/
 
     accuracyCircle = L.circle(latlng, {
         radius: accuracy,
@@ -967,21 +968,8 @@ function updateTrackingDisplay(latlng, accuracy) {
         fillColor: '#136aec',
         fillOpacity: 0.15
     }).addTo(map);
-	
-	console.log(
-		'Map centre:',
-		map.getCenter().lat,
-		map.getCenter().lng
-	);
 
-	console.log(
-		'Tracking position:',
-		latlng.lat,
-		latlng.lng
-	);
-
-	/*map.panTo(latlng);*/
-	map.setView(latlng, map.getZoom());
+	map.panTo(latlng);
 }
 
 // =====================================================
@@ -989,14 +977,14 @@ function updateTrackingDisplay(latlng, accuracy) {
 // Display the user's position and an accuracy circle.
 // =====================================================
 
-/*map.on('locationfound', function (e) {
+map.on('locationfound', function (e) {
 
-    /fetchElevation(
+    fetchElevation(
         e.latlng.lat,
         e.latlng.lng
     )
     .then(elevation => {
-
+		
         currentElevation = elevation;
 
         updateLocationDisplay(
@@ -1007,21 +995,6 @@ function updateTrackingDisplay(latlng, accuracy) {
         locationMarker.openPopup();
 
     });
-
-});*/
-
-// =====================================================
-// Temp. version until Open Elevation requests allowed again
-// =====================================================
-
-map.on('locationfound', function (e) {
-
-    updateLocationDisplay(
-        e.latlng,
-        e.accuracy
-    );
-
-    locationMarker.openPopup();
 
 });
 
