@@ -773,6 +773,12 @@ document.getElementById('gpx-file-input').addEventListener('change', function ()
 		
 		gpxLayer = new L.GPX(e.target.result, {
 			async: true,
+			
+			marker_options: {
+				iconSize: [16, 22],
+				iconAnchor: [8, 22]
+			},
+			
 			polyline_options: {
 				color: '#cc00cc',
 				weight: 5,
@@ -863,9 +869,13 @@ async function fetchElevation(lat, lon) {
 
         const data = await response.json();
 
-        return Math.round(
-            data.results[0].elevation
-        );
+		if (!response.ok || !data.results || !data.results.length) {
+			return null;
+		}
+
+		return Math.round(
+			data.results[0].elevation
+		);
 
     } catch (error) {
 
@@ -948,6 +958,8 @@ function updateTrackingDisplay(latlng, accuracy) {
 	locationMarker = L.marker(latlng, {
 		icon: createTrackingIcon(currentBearing)
 	}).addTo(map);
+	
+	/*locationMarker.bringToFront();*/
 
     accuracyCircle = L.circle(latlng, {
         radius: accuracy,
@@ -956,8 +968,20 @@ function updateTrackingDisplay(latlng, accuracy) {
         fillOpacity: 0.15
     }).addTo(map);
 	
-	map.panTo(latlng);
+	console.log(
+		'Map centre:',
+		map.getCenter().lat,
+		map.getCenter().lng
+	);
 
+	console.log(
+		'Tracking position:',
+		latlng.lat,
+		latlng.lng
+	);
+
+	/*map.panTo(latlng);*/
+	map.setView(latlng, map.getZoom());
 }
 
 // =====================================================
@@ -965,9 +989,9 @@ function updateTrackingDisplay(latlng, accuracy) {
 // Display the user's position and an accuracy circle.
 // =====================================================
 
-map.on('locationfound', function (e) {
+/*map.on('locationfound', function (e) {
 
-    fetchElevation(
+    /fetchElevation(
         e.latlng.lat,
         e.latlng.lng
     )
@@ -983,6 +1007,21 @@ map.on('locationfound', function (e) {
         locationMarker.openPopup();
 
     });
+
+});*/
+
+// =====================================================
+// Temp. version until Open Elevation requests allowed again
+// =====================================================
+
+map.on('locationfound', function (e) {
+
+    updateLocationDisplay(
+        e.latlng,
+        e.accuracy
+    );
+
+    locationMarker.openPopup();
 
 });
 
@@ -1030,21 +1069,21 @@ document.getElementById('track-button').addEventListener('click', function () {
                     position.coords.longitude
                 );
 
-                fetchElevation(
+                /*fetchElevation(
                     position.coords.latitude,
                     position.coords.longitude
                 )
                 .then(elevation => {
 
-                    currentElevation = elevation;
+                    currentElevation = elevation;*/
 
                     updateTrackingDisplay(
                         latlng,
                         position.coords.accuracy
                     );
 
-                });
-
+                /*});*/
+				
             },
 
             function (error) {
