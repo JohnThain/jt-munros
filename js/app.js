@@ -378,11 +378,13 @@ fetch('data/munros.geojson')
 			});
 
             marker.bindPopup(
-                popupHtml,
-                {
-                    maxWidth: 300
-                }
-            );
+				popupHtml,
+				{
+					maxWidth: window.innerWidth <= 768 ? 200 : 300,
+					autoPan: true,
+					autoPanPadding: [50, 50]
+				}
+			);
 
 			marker.on('popupopen', function () {
 

@@ -399,6 +399,25 @@ body {
 /* Phone */
 @media (max-width: 768px) {
 
+	.leaflet-popup-content {
+		line-height: 1.2;
+		margin: 8px 10px;
+		font-size: 0.9rem;
+	}
+
+	.munro-popup h3 {
+		margin-top: 0;
+		margin-bottom: 4px;
+	}
+	
+	.munro-popup p {
+		margin: 4px 0;
+	}
+
+	.munro-popup img {
+        width: 160px;
+    }
+
     #legend {
         top: 110px;
         right: 10px;
@@ -417,10 +436,10 @@ body {
 		font-size: 12px;
 	}
 	
-	/*#track-button {
+	#track-button {
 		left: 12px;
 		font-size: 12px;
-	}*/
+	}
 	
 	#gpx-button {
 		left: 12px;
@@ -429,7 +448,6 @@ body {
 
     #map {
         height: calc(100vh - 110px);
-		/*height: calc(100dvh - 110px);*/
     }
 
     .leaflet-control-scale {
