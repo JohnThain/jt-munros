@@ -291,6 +291,9 @@ fetch('data/munros.geojson')
                     ? '<span class="ascended">✓ Ascended</span>'
                     : '<span class="not-ascended">✗ Not Ascended</span>';
 
+			const mwisForecastUrl =
+				mwisForecastUrls[feature.properties.mwis_area];
+
             // Build popup contents for the selected Munro.
 
             const popupHtml = `
@@ -331,6 +334,16 @@ fetch('data/munros.geojson')
 						   class="mwis-area-link"
 						   data-area="${p.mwis_area}">
 						   ${p.mwis_area}
+						</a>
+					</p>` : ''}
+
+					${p.mwis_area ? `
+					<p>
+						<strong>MWIS Forecast:</strong>
+						<a href="${mwisForecastUrl}"
+						   target="_blank"
+						   rel="noopener noreferrer">
+						   Latest Forecast
 						</a>
 					</p>` : ''}
 
@@ -826,6 +839,26 @@ let trackingActive = false;
 let watchId = null;
 let previousLatLng = null;
 let currentBearing = 0;
+
+// =====================================================
+// MWIS Forecast URLs
+// =====================================================
+
+const mwisForecastUrls = {
+
+    "The Northwest Highlands":
+        "https://www.mwis.org.uk/forecasts/scottish/the-northwest-highlands",
+
+    "West Highlands":
+        "https://www.mwis.org.uk/forecasts/scottish/west-highlands",
+
+    "Cairngorms NP and Monadhliath":
+        "https://www.mwis.org.uk/forecasts/scottish/cairngorms-np-and-monadhliath",
+
+    "Southeastern Highlands":
+        "https://www.mwis.org.uk/forecasts/scottish/southeastern-highlands"
+
+};
 
 // =====================================================
 // Update Location Display
