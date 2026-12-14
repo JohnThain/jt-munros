@@ -11,7 +11,7 @@
           href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
     <link rel="stylesheet"
-          href="css/style.css?v=9">
+          href="css/style.css?v=10">
 </head>
 
 <body>
@@ -159,6 +159,17 @@
 			or a Munro marker to clear the selection.
 		</p>
 		
+		<h5>Potentially Visible Munros</h5>
+		
+		<p>
+			Click the Potentially Visible Munros count to highlight those summits 
+			on the map and zoom to their extent. The selected observer Munro is 
+			highlighted with a red outline. Potentially visible Munros are highlighted 
+			with yellow outlines. Visibility calculations assume clear atmospheric 
+			conditions and do not account for vegetation, buildings or other temporary 
+			obstructions.
+		</p>
+		
 		<h5>Mountain Weather Forecasts</h5>
 		
 		<p>
@@ -170,14 +181,14 @@
 		<p>
 			Use the Track Me button to display and follow your current location on the map in real time.
 
-				Tap Track Me to start live tracking.
-				The map will automatically remain centred on your position.
-				A navigation arrow shows your current location. The arrow rotates to indicate your 
-				direction of travel.The map automatically follows your position while tracking is active.
-				A blue circle shows the estimated GPS accuracy.
-                Tap Track Me again to stop tracking.
-				Location tracking depends on GPS reception and device permissions.
-				Accuracy may vary depending on terrain, tree cover and weather conditions.
+			Tap Track Me to start live tracking.
+			The map will automatically remain centred on your position.
+			A navigation arrow shows your current location. The arrow rotates to indicate your 
+			direction of travel.The map automatically follows your position while tracking is active.
+			A blue circle shows the estimated GPS accuracy.
+			Tap Track Me again to stop tracking.
+			Location tracking depends on GPS reception and device permissions.
+			Accuracy may vary depending on terrain, tree cover and weather conditions.
 		</p>
 		
 		<h5>Add/Remove GPX Route</h5>
@@ -219,11 +230,9 @@
 		</p>
 
 		<p>
-			Potentially Visible Munros. This value estimates how many 
-			Munro summits may be visible from the selected summit using 
-			digital terrain analysis. The calculation assumes clear 
-			visibility and does not consider weather conditions, vegetation 
-			or buildings.
+			The Potentially Visible Munros value estimates how many Munro 
+			summits may be visible from the selected summit using digital 
+			terrain analysis.
 		</p>
 
 		<p>
@@ -279,7 +288,7 @@
 	
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-gpx/1.7.0/gpx.min.js"></script>
 
-    <script src="js/app.js?v=9"></script>
+    <script src="js/app.js?v=10"></script>
 
 </body>
 

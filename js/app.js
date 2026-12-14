@@ -232,253 +232,290 @@ let sharedMunroMarker = null;
 // GeoJSON file exported from QGIS using EPSG:27700.
 // =====================================================
 
-fetch('data/munros.geojson')
+function loadMunros() {
 
-    .then(response => response.json())
+	fetch('data/munros.geojson')
 
-    .then(data => {
+		.then(response => response.json())
 
-		munroData = data;
+		.then(data => {
 
-        munroLayer = L.layerGroup();
+			munroData = data;
 
-        const bounds = L.latLngBounds();
+			munroLayer = L.layerGroup();
 
-        data.features.forEach(function (feature) {
+			const bounds = L.latLngBounds();
 
-            const coords = feature.geometry.coordinates;
+			data.features.forEach(function (feature) {
 
-            // Convert British National Grid coordinates
-            // to Leaflet latitude/longitude.
+				const coords = feature.geometry.coordinates;
 
-            const latlng = map.options.crs.unproject(
-                L.point(
-                    coords[0],
-                    coords[1]
-                )
-            );
+				// Convert British National Grid coordinates
+				// to Leaflet latitude/longitude.
 
-            bounds.extend(latlng);
+				const latlng = map.options.crs.unproject(
+					L.point(
+						coords[0],
+						coords[1]
+					)
+				);
 
-            const colour = getMarkerColour(feature);
+				bounds.extend(latlng);
 
-            const marker = L.marker(
-                latlng,
-                {
-                    icon: createTriangleIcon(colour)
-                }
-            );
+				const colour = getMarkerColour(feature);
 
-            marker.feature = feature;
-
-            const p = feature.properties;
-			
-			if (
-				requestedMunro &&
-				munroToSlug(p.name) === requestedMunro
-			) {
-				sharedMunroMarker = marker;
-			}
-
-			const shareUrl =
-				`${window.location.origin}` +
-				`?munro=${munroToSlug(p.name)}`;
-
-            // Build ascended/not ascended status text.
-
-            const status =
-                p.done === 'Y'
-                    ? '<span class="ascended">✓ Ascended</span>'
-                    : '<span class="not-ascended">✗ Not Ascended</span>';
-
-			const mwisForecastUrl =
-				mwisForecastUrls[feature.properties.mwis_area];
-
-            // Build popup contents for the selected Munro.
-
-            const popupHtml = `
-
-                <div class="munro-popup">
-
-                    <h3>${p.name}</h3>
-
-                    <img src="photos/${p.photo}"
-                        alt="${p.name}"
-                        class="popup-photo"
-                        style="cursor:pointer;">
-
-                    <p>
-                        <strong>Height:</strong>
-                        ${p.height} m
-                    </p>
-					
-					<p>
-						<strong>Potentially Visible Munros:</strong>
-						${p.vis_munros}
-					</p>
-
-					${p.section_name ? `
-					<p>
-						<strong>SMC Section:</strong>
-						<a href="#"
-						   class="smc-section-link"
-						   data-section="${p.section_name}">
-						   ${p.section_name}
-						</a>
-					</p>` : ''}
-
-					${p.mwis_area ? `
-					<p>
-						<strong>MWIS Area:</strong>
-						<a href="#"
-						   class="mwis-area-link"
-						   data-area="${p.mwis_area}">
-						   ${p.mwis_area}
-						</a>
-					</p>` : ''}
-
-					${p.mwis_area ? `
-					<p>
-						<strong>MWIS Forecast:</strong>
-						<a href="${mwisForecastUrl}"
-						   target="_blank"
-						   rel="noopener noreferrer">
-						   Latest Forecast
-						</a>
-					</p>` : ''}
-
-                    <p>
-                        <strong>Ascents:</strong>
-                        ${p.ascents}
-                    </p>
-
-                    <p>
-                        ${status}
-                    </p>
-
-                    ${
-						p.geograph_url ?
-						`
-						<p>
-							<a href="${p.geograph_url}"
-							   target="_blank">
-							   View image on Geograph site
-							</a>
-						</p>
-						`
-						: ''
-					}
-
-					<p>
-						<a href="#"
-						   class="share-link"
-						   data-share-url="${shareUrl}">
-						   Copy share link
-						</a>
-					</p>
-
-                </div>
-
-            `;
-
-			marker.on('click', function () {
-
-				if (selectionLayer) {
-					map.removeLayer(selectionLayer);
-					selectionLayer = null;
-				}
-
-			});
-
-            marker.bindPopup(
-				popupHtml,
-				{
-					maxWidth: window.innerWidth <= 768 ? 200 : 300,
-					autoPan: true,
-					autoPanPadding: [50, 50]
-				}
-			);
-
-			marker.on('popupopen', function () {
-
-				const shareLink =
-					document.querySelector('.share-link');
-
-				if (!shareLink) {
-					return;
-				}
-
-				shareLink.addEventListener(
-					'click',
-					async function (e) {
-
-						e.preventDefault();
-						map.closePopup();
-
-						try {
-
-							await navigator.clipboard.writeText(
-								this.dataset.shareUrl
-							);
-
-							const originalText = this.textContent;
-
-							this.textContent = '✓ Link copied';
-
-							setTimeout(() => {
-								this.textContent = originalText;
-							}, 1500);
-
-						} catch (err) {
-
-							console.error(
-								'Clipboard copy failed',
-								err
-							);
-							
-							alert('Clipboard copy failed: ' + err);
-							
-						}
+				const marker = L.marker(
+					latlng,
+					{
+						icon: createTriangleIcon(colour)
 					}
 				);
 
+				marker.feature = feature;
+
+				const p = feature.properties;
+				
+				if (
+					requestedMunro &&
+					munroToSlug(p.name) === requestedMunro
+				) {
+					sharedMunroMarker = marker;
+				}
+
+				const shareUrl =
+					`${window.location.origin}` +
+					`?munro=${munroToSlug(p.name)}`;
+
+				// Build ascended/not ascended status text.
+
+				const status =
+					p.done === 'Y'
+						? '<span class="ascended">✓ Ascended</span>'
+						: '<span class="not-ascended">✗ Not Ascended</span>';
+
+				const mwisForecastUrl =
+					mwisForecastUrls[feature.properties.mwis_area];
+
+				const visibilityInfo =
+					intervisibilityData[p.id];
+					
+				const visibleCount =
+					visibilityInfo
+						? visibilityInfo.count
+						: 0;				
+
+				// Build popup contents for the selected Munro.
+
+				const popupHtml = `
+
+					<div class="munro-popup">
+
+						<h3>${p.name}</h3>
+
+						<img src="photos/${p.photo}"
+							alt="${p.name}"
+							class="popup-photo"
+							style="cursor:pointer;">
+
+						<p>
+							<strong>Height:</strong>
+							${p.height} m
+						</p>
+
+						<p>
+							<strong>Potentially Visible Munros:</strong>
+							<a href="#"
+							   class="visibility-link"
+							   data-id="${p.id}">
+							   ${visibleCount}
+							</a>
+						</p>
+
+						${p.section_name ? `
+						<p>
+							<strong>SMC Section:</strong>
+							<a href="#"
+							   class="smc-section-link"
+							   data-section="${p.section_name}">
+							   ${p.section_name}
+							</a>
+						</p>` : ''}
+
+						${p.mwis_area ? `
+						<p>
+							<strong>MWIS Area:</strong>
+							<a href="#"
+							   class="mwis-area-link"
+							   data-area="${p.mwis_area}">
+							   ${p.mwis_area}
+							</a>
+						</p>` : ''}
+
+						${p.mwis_area ? `
+						<p>
+							<strong>MWIS Forecast:</strong>
+							<a href="${mwisForecastUrl}"
+							   target="_blank"
+							   rel="noopener noreferrer">
+							   Latest Forecast
+							</a>
+						</p>` : ''}
+
+						<p>
+							<strong>Ascents:</strong>
+							${p.ascents}
+						</p>
+
+						<p>
+							${status}
+						</p>
+
+						${
+							p.geograph_url ?
+							`
+							<p>
+								<a href="${p.geograph_url}"
+								   target="_blank">
+								   View image on Geograph site
+								</a>
+							</p>
+							`
+							: ''
+						}
+
+						<p>
+							<a href="#"
+							   class="share-link"
+							   data-share-url="${shareUrl}">
+							   Copy share link
+							</a>
+						</p>
+
+					</div>
+
+				`;
+
+				marker.on('click', function () {
+
+					if (selectionLayer) {
+						map.removeLayer(selectionLayer);
+						selectionLayer = null;
+					}
+
+				});
+
+				marker.bindPopup(
+					popupHtml,
+					{
+						maxWidth: window.innerWidth <= 768 ? 200 : 300,
+						autoPan: true,
+						autoPanPadding: [50, 50]
+					}
+				);
+
+				marker.on('popupopen', function () {
+
+					const shareLink =
+						document.querySelector('.share-link');
+
+					if (!shareLink) {
+						return;
+					}
+
+					shareLink.addEventListener(
+						'click',
+						async function (e) {
+
+							e.preventDefault();
+							map.closePopup();
+
+							try {
+
+								await navigator.clipboard.writeText(
+									this.dataset.shareUrl
+								);
+
+								const originalText = this.textContent;
+
+								this.textContent = '✓ Link copied';
+
+								setTimeout(() => {
+									this.textContent = originalText;
+								}, 1500);
+
+							} catch (err) {
+
+								console.error(
+									'Clipboard copy failed',
+									err
+								);
+								
+								alert('Clipboard copy failed: ' + err);
+								
+							}
+						}
+					);
+
+				});
+
+				munroLayer.addLayer(marker);
+
 			});
 
-            munroLayer.addLayer(marker);
+			munroLayer.addTo(map);
 
-        });
+			if (sharedMunroMarker) {
 
-        munroLayer.addTo(map);
+				map.setView(
+					sharedMunroMarker.getLatLng(),
+					7
+				);
 
-		if (sharedMunroMarker) {
+				sharedMunroMarker.openPopup();
 
-			map.setView(
-				sharedMunroMarker.getLatLng(),
-				7
+			} else {
+
+				// Zoom map to show all Munros.
+				map.fitBounds(bounds);
+
+			}
+
+		})
+
+		.catch(error => {
+
+			// Log dataset loading errors.
+
+			console.error(
+				'Failed to load munros.geojson',
+				error
 			);
 
-			sharedMunroMarker.openPopup();
+		});
+	}
+	
+let intervisibilityData = {};
 
-		} else {
+// =====================================================
+// Load Intervisibility data calculated in QGIS using 
+// OS Terrain 50 and converted from CSV to JSON 
+// =====================================================
 
-			// Zoom map to show all Munros.
-			map.fitBounds(bounds);
+fetch('data/intervisibility.json')
+    .then(response => response.json())
+    .then(data => {
 
-		}
+        intervisibilityData = data;
 
-    })
-
-    .catch(error => {
-
-        // Log dataset loading errors.
-
-        console.error(
-            'Failed to load munros.geojson',
-            error
+        console.log(
+            'Intervisibility data loaded:',
+            Object.keys(data).length,
+            'observer summits'
         );
 
-    });
+        loadMunros();
 
+    })
 
 // =====================================================
 // Photo Overlay
@@ -671,6 +708,110 @@ document.addEventListener('click', function (e) {
 			matches.length
 		);
 	}
+	
+	if (e.target.classList.contains('visibility-link')) {
+
+        e.preventDefault();
+
+        const observerId = e.target.dataset.id;
+
+		const visibleIds =
+			intervisibilityData[observerId].visible;
+
+		if (selectionLayer) {
+			map.removeLayer(selectionLayer);
+		}
+
+		e.preventDefault();
+		map.closePopup();
+
+		const matches = munroData.features.filter(
+			f => visibleIds.includes(f.properties.id)
+		);
+		
+		if (selectionLayer) {
+			map.removeLayer(selectionLayer);
+		}
+
+		selectionLayer = L.layerGroup();
+		
+		matches.forEach(feature => {
+
+			const coords = feature.geometry.coordinates;
+
+			const latlng = map.options.crs.unproject(
+				L.point(
+					coords[0],
+					coords[1]
+				)
+			);
+
+			L.circleMarker(latlng, {
+				radius: 12,
+				color: '#ffff00',
+				weight: 3,
+				fillOpacity: 0
+			}).addTo(selectionLayer);
+
+		});
+		
+		selectionLayer.addTo(map);
+		
+		const observerFeature =
+			munroData.features.find(
+				f => f.properties.id == observerId
+			);
+		
+		const bounds = L.latLngBounds();
+
+		matches.forEach(feature => {
+
+			const coords = feature.geometry.coordinates;
+
+			const latlng = map.options.crs.unproject(
+				L.point(
+					coords[0],
+					coords[1]
+				)
+			);
+
+			bounds.extend(latlng);
+
+		});
+		
+		if (observerFeature) {
+
+			const coords =
+				observerFeature.geometry.coordinates;
+
+			const observerLatLng =
+				map.options.crs.unproject(
+					L.point(
+						coords[0],
+						coords[1]
+					)
+				);
+				
+				L.circleMarker(observerLatLng, {
+					radius: 14,
+					color: '#ff0000',
+					weight: 4,
+					fillOpacity: 0
+				}).addTo(selectionLayer);
+
+			bounds.extend(observerLatLng);
+
+		}
+
+		map.fitBounds(bounds);
+
+		console.log(
+			'Observer:',
+			observerId,
+			'Matches:',
+			matches.length
+		);
+    }
 
 });
 
