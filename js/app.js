@@ -199,15 +199,15 @@ function createTrackingIcon(rotation) {
             <img
                 src="images/nav-arrow.svg"
                 style="
-                    width: 24px;
-                    height: 24px;
+                    width: 36px;
+                    height: 36px;
                     transform: rotate(${rotation}deg);
                     transform-origin: center center;
                 "
             >
         `,
-        iconSize: [40, 40],
-        iconAnchor: [20, 20]
+        iconSize: [36, 36],
+        iconAnchor: [18, 18]
     });
 
 }
