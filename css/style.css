@@ -319,10 +319,29 @@ body {
     margin-top: 5px;
 }
 
-#gpx-button {
+#record-route-button {
     position: absolute;
     top: 240px;
-	/*top: 205px;*/
+    left: 12px;
+    z-index: 1000;
+    width: 30px;
+    height: 30px;
+    background: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: center;
+}
+
+#record-route-button img {
+    width: 20px;
+    height: 20px;
+    margin-top: 5px;
+}
+
+#gpx-button {
+    position: absolute;
+    top: 275px;
     left: 12px;
     z-index: 1000;
     width: 30px;

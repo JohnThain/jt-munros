@@ -980,6 +980,9 @@ let trackingActive = false;
 let watchId = null;
 let previousLatLng = null;
 let currentBearing = 0;
+let routeRecordingActive = false;
+let recordedTrack = [];
+let recordedRouteLine = null;
 
 // =====================================================
 // MWIS Forecast URLs
@@ -1149,6 +1152,39 @@ function updateTrackingDisplay(latlng, accuracy) {
 }
 
 // =====================================================
+// Capture GPS positions
+// =====================================================
+
+function recordRoutePosition(position) {
+
+    if (!routeRecordingActive) return;
+
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+
+    // Store the GPS position
+    recordedTrack.push({
+        lat: lat,
+        lon: lon,
+        timestamp: new Date(position.timestamp).toISOString(),
+        elevation: position.coords.altitude,
+        accuracy: position.coords.accuracy
+    });
+
+    // Add the position to the displayed route
+    if (recordedRouteLine) {
+        recordedRouteLine.addLatLng([lat, lon]);
+    }
+
+    console.log(
+        'Recorded route points:',
+        recordedTrack.length
+    );
+
+}
+
+
+// =====================================================
 // Location Found
 // Display the user's position and an accuracy circle.
 // =====================================================
@@ -1191,9 +1227,25 @@ document.getElementById('track-button').addEventListener('click', function () {
             function (position) {
 
                 const latlng = L.latLng(
+				
                     position.coords.latitude,
                     position.coords.longitude
                 );
+				
+				if (routeRecordingActive) {
+
+					recordedTrack.push({
+						lat: position.coords.latitude,
+						lon: position.coords.longitude,
+						timestamp: new Date().toISOString()
+					});
+
+					console.log(
+						'Recorded points:',
+						recordedTrack.length
+					);
+
+				}
 				
 				if (previousLatLng) {
 
@@ -1268,3 +1320,103 @@ document.getElementById('track-button').addEventListener('click', function () {
     }
 
 });
+
+// =====================================================
+// Record Route event listener
+// =====================================================
+
+document.getElementById('record-route-button')
+    .addEventListener('click', function () {
+
+        const recordIcon =
+            document.getElementById('record-route-icon');
+
+        if (!routeRecordingActive) {
+
+            // Start a new recording
+
+            if (!navigator.geolocation) {
+                alert('Geolocation is not supported by this browser.');
+                return;
+            }
+
+            recordedTrack = [];
+            routeRecordingActive = true;
+			
+			// Remove any previously recorded route from the map
+			if (recordedRouteLine) {
+				map.removeLayer(recordedRouteLine);
+			}
+
+			// Create a new empty route polyline
+			recordedRouteLine = L.polyline([], {
+				color: '#ff0000',
+				weight: 4,
+				opacity: 0.9
+			}).addTo(map);
+
+            recordingWatchId =
+                navigator.geolocation.watchPosition(
+                    recordRoutePosition,
+
+                    function (error) {
+                        console.error(
+                            'Route recording GPS error:',
+                            error.message
+                        );
+
+                        if (error.code === 1) {
+                            routeRecordingActive = false;
+
+                            navigator.geolocation.clearWatch(
+                                recordingWatchId
+                            );
+
+                            recordingWatchId = null;
+
+                            recordIcon.src =
+                                'images/start-recording.svg';
+                        }
+                    },
+
+                    {
+                        enableHighAccuracy: true,
+                        maximumAge: 0,
+                        timeout: 15000
+                    }
+                );
+
+            recordIcon.src =
+                'images/stop-recording.svg';
+
+            this.title = 'Stop route recording';
+
+            console.log('Route recording started');
+
+        } else {
+
+            // Stop recording
+
+            routeRecordingActive = false;
+
+            if (recordingWatchId !== null) {
+                navigator.geolocation.clearWatch(
+                    recordingWatchId
+                );
+
+                recordingWatchId = null;
+            }
+
+            recordIcon.src =
+                'images/start-recording.svg';
+
+            this.title = 'Start route recording';
+
+            console.log(
+                'Route recording stopped. Points collected:',
+                recordedTrack.length
+            );
+
+        }
+
+    });
