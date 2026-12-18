@@ -1183,6 +1183,76 @@ function recordRoutePosition(position) {
 
 }
 
+// =====================================================
+// Save recorded track
+// =====================================================
+
+function saveRecordedTrackGPX() {
+
+    if (recordedTrack.length < 2) {
+        alert('Not enough GPS points to save a route.');
+        return;
+    }
+
+    const trackName = 'JT Munros Recorded Walk';
+
+    const trackPoints = recordedTrack.map(point => {
+
+        let xml = `      <trkpt lat="${point.lat}" lon="${point.lon}">\n`;
+
+        if (point.elevation !== null &&
+            Number.isFinite(point.elevation)) {
+
+            xml += `        <ele>${point.elevation}</ele>\n`;
+        }
+
+        xml += `        <time>${point.timestamp}</time>\n`;
+        xml += `      </trkpt>`;
+
+        return xml;
+
+    }).join('\n');
+
+    const gpx = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1"
+     creator="JT's Munros"
+     xmlns="http://www.topografix.com/GPX/1/1">
+  <trk>
+    <name>${trackName}</name>
+    <trkseg>
+${trackPoints}
+    </trkseg>
+  </trk>
+</gpx>`;
+
+    const blob = new Blob([gpx], {
+        type: 'application/gpx+xml;charset=utf-8'
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+
+    const date = new Date().toISOString().slice(0, 10);
+
+    link.href = url;
+    link.download = `JT-Munros-Walk-${date}.gpx`;
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setTimeout(() => {
+        URL.revokeObjectURL(url);
+    }, 60000);
+
+    console.log(
+        'GPX exported:',
+        recordedTrack.length,
+        'track points'
+    );
+
+}
 
 // =====================================================
 // Location Found
@@ -1416,6 +1486,8 @@ document.getElementById('record-route-button')
                 'Route recording stopped. Points collected:',
                 recordedTrack.length
             );
+
+			saveRecordedTrackGPX();
 
         }
 
