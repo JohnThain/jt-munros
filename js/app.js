@@ -934,6 +934,10 @@ document.getElementById('gpx-file-input').addEventListener('change', function ()
 		
 		gpxLayer = new L.GPX(e.target.result, {
 			async: true,
+
+			gpx_options: {
+				joinTrackSegments: false
+			},
 			
 			marker_options: {
 				iconSize: [16, 22],
@@ -983,8 +987,8 @@ let currentBearing = 0;
 let routeRecordingActive = false;
 let recordedTrack = [];
 let recordedRouteLine = null;
-//const MAX_RECORDING_GAP_MS = 60000;
-const MAX_RECORDING_GAP_MS = 5000;
+const MAX_RECORDING_GAP_MS = 60000;
+const MIN_RECORDING_INTERVAL_MS = 3000;
 let recordedSegments = [];
 
 
@@ -1165,7 +1169,6 @@ function recordRoutePosition(position) {
 
     const lat = position.coords.latitude;
     const lon = position.coords.longitude;
-
     const timestamp = position.timestamp;
 
     // Validate the GPS observation
@@ -1175,7 +1178,7 @@ function recordRoutePosition(position) {
         return;
     }
 
-    // Calculate time since previous observation
+    // Get the previous recorded position
     const previousPoint =
         recordedTrack[recordedTrack.length - 1];
 
@@ -1188,7 +1191,10 @@ function recordRoutePosition(position) {
 
         const timeGap = timestamp - previousTime;
 
-        // Break the track if observations are too far apart
+        // Ignore duplicate or out-of-order timestamps
+        if (timeGap <= 0) return;
+
+        // Detect recording interruptions
         if (timeGap > MAX_RECORDING_GAP_MS) {
 
             newSegment = true;
@@ -1199,13 +1205,16 @@ function recordRoutePosition(position) {
                 'seconds'
             );
 
-        }
+        } else if (timeGap < MIN_RECORDING_INTERVAL_MS) {
 
-        // Ignore duplicate or out-of-order timestamps
-        if (timeGap <= 0) return;
+            // Too soon since previous recorded position
+            return;
+
+        }
 
     }
 
+    // Store the accepted GPS position
     const point = {
         lat: lat,
         lon: lon,
@@ -1214,20 +1223,17 @@ function recordRoutePosition(position) {
         accuracy: position.coords.accuracy
     };
 
-    // Preserve every accepted GPS observation
     recordedTrack.push(point);
 
-    // Start a new segment if necessary
+    // Create a new segment when necessary
     if (recordedSegments.length === 0 || newSegment) {
-
         recordedSegments.push([]);
-
     }
 
     // Add point to current segment
     recordedSegments[recordedSegments.length - 1].push(point);
 
-    // Update the displayed route
+    // Update displayed route
     if (recordedRouteLine) {
 
         const lineSegments = recordedSegments.map(segment =>
@@ -1286,8 +1292,8 @@ function saveRecordedTrackGPX() {
     }).join('\n');
 
     return `    <trkseg>
-${trackPoints}
-    </trkseg>`;
+		${trackPoints}
+			</trkseg>`;
 
 }).join('\n');
 
