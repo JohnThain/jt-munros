@@ -983,6 +983,10 @@ let currentBearing = 0;
 let routeRecordingActive = false;
 let recordedTrack = [];
 let recordedRouteLine = null;
+//const MAX_RECORDING_GAP_MS = 60000;
+const MAX_RECORDING_GAP_MS = 5000;
+let recordedSegments = [];
+
 
 // =====================================================
 // MWIS Forecast URLs
@@ -1162,23 +1166,83 @@ function recordRoutePosition(position) {
     const lat = position.coords.latitude;
     const lon = position.coords.longitude;
 
-    // Store the GPS position
-    recordedTrack.push({
+    const timestamp = position.timestamp;
+
+    // Validate the GPS observation
+    if (!Number.isFinite(lat) ||
+        !Number.isFinite(lon) ||
+        !Number.isFinite(timestamp)) {
+        return;
+    }
+
+    // Calculate time since previous observation
+    const previousPoint =
+        recordedTrack[recordedTrack.length - 1];
+
+    let newSegment = false;
+
+    if (previousPoint) {
+
+        const previousTime =
+            Date.parse(previousPoint.timestamp);
+
+        const timeGap = timestamp - previousTime;
+
+        // Break the track if observations are too far apart
+        if (timeGap > MAX_RECORDING_GAP_MS) {
+
+            newSegment = true;
+
+            console.log(
+                'GPS recording gap:',
+                Math.round(timeGap / 1000),
+                'seconds'
+            );
+
+        }
+
+        // Ignore duplicate or out-of-order timestamps
+        if (timeGap <= 0) return;
+
+    }
+
+    const point = {
         lat: lat,
         lon: lon,
-        timestamp: new Date(position.timestamp).toISOString(),
+        timestamp: new Date(timestamp).toISOString(),
         elevation: position.coords.altitude,
         accuracy: position.coords.accuracy
-    });
+    };
 
-    // Add the position to the displayed route
+    // Preserve every accepted GPS observation
+    recordedTrack.push(point);
+
+    // Start a new segment if necessary
+    if (recordedSegments.length === 0 || newSegment) {
+
+        recordedSegments.push([]);
+
+    }
+
+    // Add point to current segment
+    recordedSegments[recordedSegments.length - 1].push(point);
+
+    // Update the displayed route
     if (recordedRouteLine) {
-        recordedRouteLine.addLatLng([lat, lon]);
+
+        const lineSegments = recordedSegments.map(segment =>
+            segment.map(p => [p.lat, p.lon])
+        );
+
+        recordedRouteLine.setLatLngs(lineSegments);
+
     }
 
     console.log(
-        'Recorded route points:',
-        recordedTrack.length
+        'Recorded points:',
+        recordedTrack.length,
+        'Segments:',
+        recordedSegments.length
     );
 
 }
@@ -1196,34 +1260,46 @@ function saveRecordedTrackGPX() {
 
     const trackName = 'JT Munros Recorded Walk';
 
-    const trackPoints = recordedTrack.map(point => {
+    const trackSegments = recordedSegments.map(segment => {
 
-        let xml = `      <trkpt lat="${point.lat}" lon="${point.lon}">\n`;
+    const trackPoints = segment.map(point => {
+
+        let xml =
+            `      <trkpt lat="${point.lat}" lon="${point.lon}">\n`;
 
         if (point.elevation !== null &&
             Number.isFinite(point.elevation)) {
 
-            xml += `        <ele>${point.elevation}</ele>\n`;
+            xml +=
+                `        <ele>${point.elevation}</ele>\n`;
+
         }
 
-        xml += `        <time>${point.timestamp}</time>\n`;
-        xml += `      </trkpt>`;
+        xml +=
+            `        <time>${point.timestamp}</time>\n`;
+
+        xml +=
+            `      </trkpt>`;
 
         return xml;
 
     }).join('\n');
 
-    const gpx = `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1"
-     creator="JT's Munros"
-     xmlns="http://www.topografix.com/GPX/1/1">
-  <trk>
-    <name>${trackName}</name>
-    <trkseg>
+    return `    <trkseg>
 ${trackPoints}
-    </trkseg>
-  </trk>
-</gpx>`;
+    </trkseg>`;
+
+}).join('\n');
+
+    const gpx = `<?xml version="1.0" encoding="UTF-8"?>
+	<gpx version="1.1"
+		 creator="JT's Munros"
+		 xmlns="http://www.topografix.com/GPX/1/1">
+	  <trk>
+		<name>${trackName}</name>
+	${trackSegments}
+	  </trk>
+	</gpx>`;
 
     const blob = new Blob([gpx], {
         type: 'application/gpx+xml;charset=utf-8'
@@ -1411,6 +1487,7 @@ document.getElementById('record-route-button')
             }
 
             recordedTrack = [];
+			recordedSegments = [];
             routeRecordingActive = true;
 			
 			// Remove any previously recorded route from the map
