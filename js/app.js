@@ -990,6 +990,94 @@ let recordedRouteLine = null;
 const MAX_RECORDING_GAP_MS = 60000;
 const MIN_RECORDING_INTERVAL_MS = 3000;
 let recordedSegments = [];
+let recordingWakeLock = null;
+let recordingWakeLockRequest = null;
+
+// =====================================================
+// Screen Wake Lock for route recording
+// =====================================================
+
+async function requestRecordingWakeLock() {
+
+    if (!routeRecordingActive ||
+        !('wakeLock' in navigator) ||
+        document.visibilityState !== 'visible' ||
+        recordingWakeLock ||
+        recordingWakeLockRequest) {
+        return;
+    }
+
+    try {
+
+        recordingWakeLockRequest =
+            navigator.wakeLock.request('screen');
+
+        const lock = await recordingWakeLockRequest;
+
+        // Recording may have stopped while awaiting the lock
+        if (!routeRecordingActive) {
+            await lock.release();
+            return;
+        }
+
+        recordingWakeLock = lock;
+
+        lock.addEventListener('release', () => {
+
+            if (recordingWakeLock === lock) {
+                recordingWakeLock = null;
+            }
+
+            console.log('Recording screen wake lock released');
+
+        });
+
+        console.log('Recording screen wake lock active');
+
+    } catch (error) {
+
+        console.warn(
+            'Could not activate screen wake lock:',
+            error
+        );
+
+    } finally {
+
+        recordingWakeLockRequest = null;
+
+    }
+
+}
+
+
+function releaseRecordingWakeLock() {
+
+    if (recordingWakeLock) {
+
+        const lock = recordingWakeLock;
+
+        recordingWakeLock = null;
+
+        lock.release().catch(error => {
+            console.warn('Wake lock release failed:', error);
+        });
+
+    }
+
+}
+
+
+// Reacquire wake lock when returning to the page
+document.addEventListener('visibilitychange', () => {
+
+    if (document.visibilityState === 'visible' &&
+        routeRecordingActive) {
+
+        requestRecordingWakeLock();
+
+    }
+
+});
 
 // =====================================================
 // OSGM15 elevation correction grid
@@ -1649,6 +1737,7 @@ document.getElementById('record-route-button')
             recordedTrack = [];
 			recordedSegments = [];
             routeRecordingActive = true;
+			requestRecordingWakeLock();
 			
 			// Load elevation corrections for GPX export
 			loadOSGM15();
@@ -1677,6 +1766,7 @@ document.getElementById('record-route-button')
 
                         if (error.code === 1) {
                             routeRecordingActive = false;
+							releaseRecordingWakeLock();
 
                             navigator.geolocation.clearWatch(
                                 recordingWatchId
@@ -1708,6 +1798,7 @@ document.getElementById('record-route-button')
             // Stop recording
 
             routeRecordingActive = false;
+			releaseRecordingWakeLock();
 
             if (recordingWatchId !== null) {
                 navigator.geolocation.clearWatch(
