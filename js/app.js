@@ -1352,7 +1352,8 @@ function recordRoutePosition(position) {
         lon: lon,
         timestamp: new Date(timestamp).toISOString(),
         elevation: position.coords.altitude,
-        accuracy: position.coords.accuracy
+        accuracy: position.coords.accuracy,
+		altitudeAccuracy: position.coords.altitudeAccuracy
     };
 
     recordedTrack.push(point);
@@ -1415,23 +1416,35 @@ function saveRecordedTrackGPX() {
             `      <trkpt lat="${point.lat}" lon="${point.lon}">\n`;
 
         // Convert GPS ellipsoidal height to ODN height
-		if (point.elevation !== null &&
-			Number.isFinite(point.elevation)) {
+		const rawAltitude = Number.isFinite(point.elevation)
+			? point.elevation
+			: null;
 
-			const correction = getOSGM15Correction(
-				point.lon,
-				point.lat
-			);
+		const verticalAccuracy = Number.isFinite(point.altitudeAccuracy)
+			? point.altitudeAccuracy
+			: null;
 
-			if (correction !== null) {
+		const correction = getOSGM15Correction(
+			point.lon,
+			point.lat
+		);
 
-				const odnElevation =
-					point.elevation - correction;
+		// Temporary elevation diagnostics
+		const formatDiagnostic = value =>
+			value === null ? 'unavailable' : value.toFixed(3);
 
-				xml +=
-					`        <ele>${odnElevation.toFixed(2)}</ele>\n`;
+		xml +=
+			`        <!-- Raw GPS altitude: ${formatDiagnostic(rawAltitude)}; ` +
+			`Vertical accuracy: ${formatDiagnostic(verticalAccuracy)}; ` +
+			`OSGM15 correction: ${formatDiagnostic(correction)} -->\n`;
 
-			}
+		// Export corrected elevation
+		if (rawAltitude !== null && correction !== null) {
+
+			const odnElevation = rawAltitude - correction;
+
+			xml +=
+				`        <ele>${odnElevation.toFixed(2)}</ele>\n`;
 
 		}
 
