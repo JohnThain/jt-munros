@@ -1,0 +1,13 @@
+{
+  "width": 818,
+  "height": 1266,
+  "x0": -9.392255302633474,
+  "y0": 61.131387607290755,
+  "dx": 0.015839681746927323,
+  "dy": -0.008983192446931791,
+  "dataType": "Float32",
+  "byteOrder": "little-endian",
+  "crs": "ETRS89 geographic",
+  "nodata": "NaN",
+  "source": "OSGM15 - Ordnance Survey"
+}
