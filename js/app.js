@@ -992,6 +992,7 @@ const MIN_RECORDING_INTERVAL_MS = 3000;
 let recordedSegments = [];
 let recordingWakeLock = null;
 let recordingWakeLockRequest = null;
+let recordingKeepScreenAwake = false;
 
 // =====================================================
 // Screen Wake Lock for route recording
@@ -999,7 +1000,8 @@ let recordingWakeLockRequest = null;
 
 async function requestRecordingWakeLock() {
 
-    if (!routeRecordingActive ||
+    if (!recordingKeepScreenAwake ||
+		!routeRecordingActive ||
         !('wakeLock' in navigator) ||
         document.visibilityState !== 'visible' ||
         recordingWakeLock ||
@@ -1557,10 +1559,23 @@ function saveRecordedTrackGPX() {
 
     const link = document.createElement('a');
 
-    const date = new Date().toISOString().slice(0, 10);
+    // Generate filename using local date and time
+	const now = new Date();
 
-    link.href = url;
-    link.download = `JT-Munros-Walk-${date}.gpx`;
+	const pad = value => String(value).padStart(2, '0');
+
+	const date =
+		`${now.getFullYear()}-` +
+		`${pad(now.getMonth() + 1)}-` +
+		`${pad(now.getDate())}`;
+
+	const time =
+		`${pad(now.getHours())}` +
+		`${pad(now.getMinutes())}` +
+		`${pad(now.getSeconds())}`;
+
+	link.href = url;
+	link.download = `JT-Munros-Walk-${date}-${time}.gpx`;
 
     document.body.appendChild(link);
     link.click();
@@ -1736,6 +1751,14 @@ document.getElementById('record-route-button')
 
             recordedTrack = [];
 			recordedSegments = [];
+			
+			recordingKeepScreenAwake = window.confirm(
+				'Keep screen awake while recording?\n\n' +
+				'OK: Keep screen on.\n' +
+				'Cancel: Allow normal screen timeout.\n\n' +
+				'Recording will start either way.'
+			);
+			
             routeRecordingActive = true;
 			requestRecordingWakeLock();
 			
