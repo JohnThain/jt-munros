@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- soft shadow -->
+  <path d="M24 5 L39 41 L24 33 L9 41 Z"
+        fill="#000" opacity="0.25" transform="translate(0,2)"/>
+  <!-- arrowhead: white outline, blue fill -->
+  <path d="M24 5 L39 41 L24 33 L9 41 Z"
+        fill="#1a73e8" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+</svg>

@@ -295,9 +295,53 @@ body {
     margin-top: 5px;
 }
 
-#gpx-button {
+#track-button {
     position: absolute;
     top: 205px;
+    left: 12px;
+    z-index: 1000;
+    width: 30px;
+    height: 30px;
+    background: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: center;
+}
+
+#track-button:hover {
+    background: #f4f4f4;
+}
+
+#track-button img {
+    width: 20px;
+    height: 20px;
+    margin-top: 5px;
+}
+
+#record-route-button {
+    position: absolute;
+    top: 240px;
+    left: 12px;
+    z-index: 1000;
+    width: 30px;
+    height: 30px;
+    background: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: center;
+}
+
+#record-route-button img {
+    width: 20px;
+    height: 20px;
+    margin-top: 5px;
+}
+
+#gpx-button {
+    position: absolute;
+    top: 275px;
     left: 12px;
     z-index: 1000;
     width: 30px;
@@ -364,7 +408,7 @@ body {
 
 /* Tablet */
 @media (min-width: 769px) and (max-width: 1024px) {
-
+	
     #map {
         height: calc(100vh - 150px);
     }
@@ -373,6 +417,25 @@ body {
 
 /* Phone */
 @media (max-width: 768px) {
+
+	.leaflet-popup-content {
+		line-height: 1.2;
+		margin: 8px 10px;
+		font-size: 0.9rem;
+	}
+
+	.munro-popup h3 {
+		margin-top: 0;
+		margin-bottom: 4px;
+	}
+	
+	.munro-popup p {
+		margin: 4px 0;
+	}
+
+	.munro-popup img {
+        width: 160px;
+    }
 
     #legend {
         top: 110px;
@@ -388,6 +451,16 @@ body {
 	}
 	
 	#locate-button {
+		left: 12px;
+		font-size: 12px;
+	}
+	
+	#track-button {
+		left: 12px;
+		font-size: 12px;
+	}
+	
+	#gpx-button {
 		left: 12px;
 		font-size: 12px;
 	}
@@ -414,6 +487,7 @@ body {
 		padding: 10px;
 		font-size: 10px;
 	}
+	
 	#header-title {
 		font-size: 18px;
 	}

@@ -11,7 +11,7 @@
           href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
     <link rel="stylesheet"
-          href="css/style.css">
+          href="css/style.css?v=12">
 </head>
 
 <body>
@@ -94,9 +94,35 @@
 			 alt="Locate Me">
 
 	</div>
+	
+	<!-- ==================================================
+     Track Me Control
+     Show user's live location on map.
+     ================================================== -->
+	
+	<div id="track-button" class="leaflet-bar"
+		title="Start live tracking">
+
+		<img src="images/follow-track.svg"
+			 alt="Track me">
+
+	</div>
 
 	<!-- ==================================================
-     Add/Remove GPX Control
+     Record Route Control
+     ================================================== -->
+	
+	<div id="record-route-button" class="leaflet-bar"
+		 title="Start route recording">
+
+		<img id="record-route-icon"
+			 src="images/start-recording.svg"
+			 alt="Record route">
+
+	</div>
+
+	<!-- ==================================================
+     GPX Control
      Add/Remove GPX Route.
      ================================================== -->
 
@@ -123,33 +149,91 @@
 
 		<h4>Using JT's Munros</h4>
 
+		<h5>Munro Search</h5>
+
 		<p>
 			Search for a Munro using the search box
 			or click a summit symbol on the map.
 		</p>
+
+		<h5>Munro Markers</h5>
 
 		<p>
 			Green triangles indicate ascended Munros.
 			Red triangles indicate Munros still to be ascended.
 		</p>
 		
+		<h5>Area Selection</h5>
+		
 		<p>
-			Area Selection. Clicking an SMC Section or MWIS Area in a 
-			summit popup highlights all Munros within that area and zooms 
-			the map to their extent. Highlighted Munros are shown with a 
-			yellow outline. Click the map or a Munro marker to clear the 
-			selection.
+			Clicking an SMC Section or MWIS Area in a summit popup highlights 
+			all Munros within that area and zooms the map to their extent. 
+			Highlighted Munros are shown with a yellow outline. Click the map 
+			or a Munro marker to clear the selection.
 		</p>
+		
+		<h5>Potentially Visible Munros</h5>
+		
+		<p>
+			Click the Potentially Visible Munros count to highlight those summits 
+			on the map and zoom to their extent. The selected observer Munro is 
+			highlighted with a red outline. Potentially visible Munros are highlighted 
+			with yellow outlines. Visibility calculations assume clear atmospheric 
+			conditions and do not account for vegetation, buildings or other temporary 
+			obstructions.
+		</p>
+		
+		<h5>Mountain Weather Forecasts</h5>
+		
+		<p>
+			The MWIS Forecast link opens the latest mountain weather forecast page for that area.
+		</p>
+		
+		<h5>Track Me</h5>
+		
+		<p>
+			Use the Track Me button to display and follow your current location on the map in real time.
+
+			Tap Track Me to start live tracking.
+			The map will automatically remain centred on your position.
+			A navigation arrow shows your current location. The arrow rotates to indicate your 
+			direction of travel.The map automatically follows your position while tracking is active.
+			A blue circle shows the estimated GPS accuracy.
+			Tap Track Me again to stop tracking.
+			Location tracking depends on GPS reception and device permissions.
+			Accuracy may vary depending on terrain, tree cover and weather conditions.
+		</p>
+		
+		<h5>Recording your walk</h5>
+		
+		<p>
+			JT's Munros can record your walking route using your device's GPS.
+
+			1. Tap the red circle to start recording your route.
+			2. Your recorded route appears as a red line on the map.
+			3. Tap the red square to stop recording and automatically save your walk as a GPX file.
+			4. You can reload your GPX file using the GPX import button.
+			5. Recording works independently of Track Me, so you can use either or both.
+			
+			Important: Keep your phone screen on while recording. GPS recording may pause when the 
+			screen is locked, resulting in gaps in your route.
+		</p>
+		
+		<h5>Add/Remove GPX Route</h5>
 		
 		<p>
 			Use the Add/Remove GPX Route button to display a route on
 			the map. Select a GPX file stored on your device.
 			The route will be displayed and the map will automatically
 			zoom to the route extent.
+			GPX routes can be used together with Track Me to compare your 
+			current position and direction of travel with the planned route.
 			Press the GPX button again to remove the route.
 			GPX files are processed locally within your browser and are
 			not uploaded or stored.
 		</p>
+
+		<h5>Munro Photographs</h5>
 
 		<p>
 			Click a photograph to view a larger image.
@@ -174,11 +258,9 @@
 		</p>
 
 		<p>
-			Potentially Visible Munros. This value estimates how many 
-			Munro summits may be visible from the selected summit using 
-			digital terrain analysis. The calculation assumes clear 
-			visibility and does not consider weather conditions, vegetation 
-			or buildings.
+			The Potentially Visible Munros value estimates how many Munro 
+			summits may be visible from the selected summit using digital 
+			terrain analysis.
 		</p>
 
 		<p>
@@ -191,7 +273,11 @@
 		<p>
 			OS Maps API © Ordnance Survey
 		</p>
-
+		
+		<p>
+			Elevation data sourced via API from https://open-meteo.com/
+		</p>
+		
 		<p>
 			Munro photographs mainly sourced from
 			Geograph Britain and Ireland.
@@ -230,7 +316,7 @@
 	
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-gpx/1.7.0/gpx.min.js"></script>
 
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=12"></script>
 
 </body>
 
