@@ -136,106 +136,107 @@
 
 	<input type="file" id="gpx-file-input" accept=".gpx" style="display:none;">
 
-<!-- ==================================================
-     Help Panel
-     Application help and usage instructions
-     ================================================== -->
+	<!-- ==================================================
+	 Help Panel
+	 Application help and usage instructions
+	 ================================================== -->
 
-<div id="help-panel">
+	<div id="help-panel">
 
-    <div id="help-close">✖</div>
+		<div id="help-close">✖</div>
 
-    <h3>JT's Munros</h3>
+		<h3>JT's Munros</h3>
 
-    <h4>Using JT's Munros</h4>
+		<h4>Using JT's Munros</h4>
 
-    <h5>Munro Search</h5>
-    <p>Search for a Munro using the search box or click a summit symbol on the map.</p>
+		<h5>Munro Search</h5>
+		<p>Search for a Munro using the search box or click a summit symbol on the map.</p>
 
-    <h5>Munro Markers</h5>
-    <ul>
-        <li>Green triangles indicate ascended Munros.</li>
-        <li>Red triangles indicate Munros still to be ascended.</li>
-    </ul>
+		<h5>Munro Markers</h5>
+		<ul>
+			<li>Green triangles indicate ascended Munros.</li>
+			<li>Red triangles indicate Munros still to be ascended.</li>
+		</ul>
 
-    <h5>Area Selection</h5>
-    <p>Click an SMC Section or MWIS Area in a summit popup to:</p>
-    <ul>
-        <li>Highlight all Munros within that area.</li>
-        <li>Zoom the map to their extent.</li>
-    </ul>
-    <p>Selected Munros have yellow outlines. Click the map or a Munro marker to clear the selection.</p>
+		<h5>Area Selection</h5>
+		<p>Click an SMC Section or MWIS Area in a summit popup to:</p>
+		<ul>
+			<li>Highlight all Munros within that area.</li>
+			<li>Zoom the map to their extent.</li>
+		</ul>
+		<p>Selected Munros have yellow outlines. Click the map or a Munro marker to clear the selection.</p>
 
-    <h5>Potentially Visible Munros</h5>
-    <p>Click the Potentially Visible Munros count in a summit popup to:</p>
-    <ul>
-        <li>Highlight potentially visible Munros with yellow outlines.</li>
-        <li>Highlight the selected observer Munro with a red outline.</li>
-        <li>Zoom the map to the highlighted summits.</li>
-    </ul>
-    <p><strong>Note:</strong> Visibility calculations assume clear atmospheric conditions and do not account for vegetation, buildings or temporary obstructions.</p>
+		<h5>Potentially Visible Munros</h5>
+		<p>Click the Potentially Visible Munros count in a summit popup to:</p>
+		<ul>
+			<li>Highlight potentially visible Munros with yellow outlines.</li>
+			<li>Highlight the selected observer Munro with a red outline.</li>
+			<li>Zoom the map to the highlighted summits.</li>
+		</ul>
+		<p><strong>Note:</strong> Visibility calculations assume clear atmospheric conditions and do not account for vegetation, buildings or temporary obstructions.</p>
 
-    <h5>Mountain Weather Forecasts</h5>
-    <p>The MWIS Forecast link opens the latest mountain weather forecast page for the selected area.</p>
+		<h5>Mountain Weather Forecasts</h5>
+		<p>The MWIS Forecast link opens the latest mountain weather forecast page for the selected area.</p>
 
-    <h5>Track Me</h5>
-    <p>Use Track Me to display and follow your current location on the map.</p>
-    <ul>
-        <li>Tap Track Me to start live tracking.</li>
-        <li>The map automatically follows your position.</li>
-        <li>A navigation arrow indicates your location and direction of travel.</li>
-        <li>A blue circle shows the estimated GPS accuracy.</li>
-        <li>Tap Track Me again to stop tracking.</li>
-    </ul>
-    <p><strong>Note:</strong> Tracking requires location permission and reliable GPS reception. Accuracy may vary with terrain, tree cover and other conditions.</p>
+		<h5>Track Me</h5>
+		<p>Use Track Me to display and follow your current location on the map.</p>
+		<ul>
+			<li>Tap Track Me to start live tracking.</li>
+			<li>The map automatically follows your position.</li>
+			<li>A navigation arrow indicates your location and direction of travel.</li>
+			<li>A blue circle shows the estimated GPS accuracy.</li>
+			<li>Tap Track Me again to stop tracking.</li>
+		</ul>
+		<p><strong>Note:</strong> Tracking requires location permission and reliable GPS reception. Accuracy may vary with terrain, tree cover and other conditions.</p>
+		<p><strong>Note:</strong> When stationary, small variations in GPS position can affect the direction shown by the navigation arrow. Direction of travel is most reliable when moving.</p>
 
-    <h5>Recording Your Walk</h5>
-    <p>JT's Munros can record your walking route using your device's GPS.</p>
-    <ol>
-        <li>Tap the red circle to start recording.</li>
-        <li>Choose whether to keep the screen awake during recording.</li>
-        <li>Your recorded route appears as a red line on the map.</li>
-        <li>Tap the red square to stop recording.</li>
-        <li>Your walk is automatically saved as a GPX file.</li>
-        <li>Use the GPX import button to reload your recorded route.</li>
-    </ol>
-    <p>Recording works independently of Track Me. You can use either function or both together.</p>
-    <p><strong>Important:</strong> GPS recording may pause when the screen is locked, resulting in gaps in your route. Keeping the screen awake reduces this risk but increases battery consumption.</p>
+		<h5>Recording Your Walk</h5>
+		<p>JT's Munros can record your walking route using your device's GPS.</p>
+		<ol>
+			<li>Tap the red circle to start recording.</li>
+			<li>Choose whether to keep the screen awake during recording.</li>
+			<li>Your recorded route appears as a red line on the map.</li>
+			<li>Tap the red square to stop recording.</li>
+			<li>Your walk is automatically saved as a GPX file.</li>
+			<li>Use the GPX import button to reload your recorded route.</li>
+		</ol>
+		<p>Recording works independently of Track Me. You can use either function or both together.</p>
+		<p><strong>Important:</strong> GPS recording may pause when the screen is locked, resulting in gaps in your route. Keeping the screen awake reduces this risk but increases battery consumption.</p>
 
-    <h5>Add/Remove GPX Route</h5>
-    <ol>
-        <li>Tap the GPX button to select a GPX file stored on your device.</li>
-        <li>The route appears on the map, which automatically zooms to its extent.</li>
-        <li>Use Track Me alongside the route to compare your current position and direction of travel.</li>
-        <li>Tap the GPX button again to remove the route.</li>
-    </ol>
-    <p>GPX files are processed locally within your browser and are not uploaded or stored by JT's Munros.</p>
+		<h5>Add/Remove GPX Route</h5>
+		<ol>
+			<li>Tap the GPX button to select a GPX file stored on your device.</li>
+			<li>The route appears on the map, which automatically zooms to its extent.</li>
+			<li>Use Track Me alongside the route to compare your current position and direction of travel.</li>
+			<li>Tap the GPX button again to remove the route.</li>
+		</ol>
+		<p>GPX files are processed locally within your browser and are not uploaded or stored by JT's Munros.</p>
 
-    <h5>Munro Photographs</h5>
-    <ul>
-        <li>Click a photograph to view a larger image.</li>
-        <li>Use the Geograph link to view the original image and associated information.</li>
-    </ul>
+		<h5>Munro Photographs</h5>
+		<ul>
+			<li>Click a photograph to view a larger image.</li>
+			<li>Use the Geograph link to view the original image and associated information.</li>
+		</ul>
 
-    <h4>About the Data</h4>
+		<h4>About the Data</h4>
 
-    <p>JT's Munros records over 500 Munro ascents completed since 1985, including ten ascents of Ben Vorlich above Loch Earn.</p>
+		<p>JT's Munros records over 500 Munro ascents completed since 1985, including ten ascents of Ben Vorlich above Loch Earn.</p>
 
-    <p>Munro summit locations were originally derived from a dataset supplied by ESRI (UK). These locations have subsequently been reviewed and their positional accuracy improved.</p>
+		<p>Munro summit locations were originally derived from a dataset supplied by ESRI (UK). These locations have subsequently been reviewed and their positional accuracy improved.</p>
 
-    <p>The Potentially Visible Munros value estimates how many Munro summits may be visible from the selected summit using digital terrain analysis.</p>
+		<p>The Potentially Visible Munros value estimates how many Munro summits may be visible from the selected summit using digital terrain analysis.</p>
 
-    <p>Summit locations, ascent history and photographic references are maintained by JT.</p>
+		<p>Summit locations, ascent history and photographic references are maintained by JT.</p>
 
-    <h4>Acknowledgements</h4>
+		<h4>Acknowledgements</h4>
 
-    <ul>
-        <li>OS Maps API © Ordnance Survey.</li>
-        <li>Elevation data sourced via API from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</li>
-        <li>Munro photographs mainly sourced from Geograph Britain and Ireland.</li>
-    </ul>
+		<ul>
+			<li>OS Maps API © Ordnance Survey.</li>
+			<li>Elevation data sourced via API from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</li>
+			<li>Munro photographs mainly sourced from Geograph Britain and Ireland.</li>
+		</ul>
 
-</div>
+	</div>
 
 	<!-- ==================================================
      Map Container
