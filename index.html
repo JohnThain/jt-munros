@@ -2,136 +2,101 @@
 <html lang="en">
 
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>JT's Munros</title>
+	<title>JT's Munros</title>
 
-    <link rel="stylesheet"
-          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-
-    <link rel="stylesheet"
-          href="css/style.css?v=12">
+	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+	<link rel="stylesheet" href="css/style.css?v=14">
 </head>
 
 <body>
 
 	<!-- ==================================================
-     Application Title Banner
-     Display application title and branding.
-     ================================================== -->
+	     Application Title Banner
+	     Display application title and branding.
+	     ================================================== -->
 
-    <div id="header">
-
-    <div id="header-title">
-        JT's Munros
-    </div>
-
-    <img
-        id="header-banner"
-        src="images/banner.jpg"
-        alt="Scottish Mountains">
-
+	<div id="header">
+		<div id="header-title">JT's Munros</div>
+		<img id="header-banner" src="images/banner.jpg" alt="Scottish Mountains">
 	</div>
 
 	<!-- ==================================================
-     Search Controls
-     Search for Munros by name.
-     ================================================== -->
+	     Search Controls
+	     Search for Munros by name.
+	     ================================================== -->
 
-    <div id="search-panel">
+	<div id="search-panel">
+		<input type="text" id="search-input" placeholder="Search Munro name">
+		<button id="search-button">Find</button>
+	</div>
 
-        <input
-            type="text"
-            id="search-input"
-            placeholder="Search Munro name">
+	<div id="search-results"></div>
 
-        <button id="search-button">
-            Find
-        </button>
+	<!-- ==================================================
+	     Munro Legend
+	     Identify ascended and outstanding Munros.
+	     ================================================== -->
 
-    </div>
-
-    <div id="search-results"></div>
-
-    <div id="legend">
+	<div id="legend">
 		<strong>Munros</strong>
 
-        <div>
-            <span class="legend-green"></span>
-            Ascended
-        </div>
+		<div>
+			<span class="legend-green"></span>
+			Ascended
+		</div>
 
-        <div>
-            <span class="legend-red"></span>
-            Not Ascended
-        </div>
-
-    </div>
-
-	<!-- ==================================================
-     Help Control
-     Display application help panel.
-     ================================================== -->
-
-	<div id="help-button" class="leaflet-bar"
-		title="About JT's Munros">
-
-		<img src="images/information.svg"
-			 alt="About JT's Munros">
-
+		<div>
+			<span class="legend-red"></span>
+			Not Ascended
+		</div>
 	</div>
 
 	<!-- ==================================================
-     Locate Me Control
-     Centre map on user's current location.
-     ================================================== -->
+	     Help Control
+	     Display application help panel.
+	     ================================================== -->
 
-	<div id="locate-button" class="leaflet-bar"
-		title="Centre map on my location">
-
-		<img src="images/location.svg"
-			 alt="Locate Me">
-
-	</div>
-	
-	<!-- ==================================================
-     Track Me Control
-     Show user's live location on map.
-     ================================================== -->
-	
-	<div id="track-button" class="leaflet-bar"
-		title="Start live tracking">
-
-		<img src="images/follow-track.svg"
-			 alt="Track me">
-
+	<div id="help-button" class="leaflet-bar" title="About JT's Munros">
+		<img src="images/information.svg" alt="About JT's Munros">
 	</div>
 
 	<!-- ==================================================
-     Record Route Control
-     ================================================== -->
-	
-	<div id="record-route-button" class="leaflet-bar"
-		 title="Start route recording">
+	     Locate Me Control
+	     Centre map on user's current location.
+	     ================================================== -->
 
-		<img id="record-route-icon"
-			 src="images/start-recording.svg"
-			 alt="Record route">
-
+	<div id="locate-button" class="leaflet-bar" title="Centre map on my location">
+		<img src="images/location.svg" alt="Locate Me">
 	</div>
 
 	<!-- ==================================================
-     GPX Control
-     Add/Remove GPX Route.
-     ================================================== -->
+	     Track Me Control
+	     Show user's live location on map.
+	     ================================================== -->
 
-	<div id="gpx-button" class="leaflet-bar"
-		title="Add/Remove GPX Route">
+	<div id="track-button" class="leaflet-bar" title="Start live tracking">
+		<img src="images/follow-track.svg" alt="Track me">
+	</div>
 
-		<img src="images/add-remove-route.svg"
-			 alt="GPX Route">
+	<!-- ==================================================
+	     Record Route Control
+	     Start or stop GPS route recording.
+	     ================================================== -->
 
+	<div id="record-route-button" class="leaflet-bar" title="Start route recording">
+		<img id="record-route-icon" src="images/start-recording.svg" alt="Record route">
+	</div>
+
+	<!-- ==================================================
+	     GPX Control
+	     Add or remove a GPX route from the map.
+	     ================================================== -->
+
+	<div id="gpx-button" class="leaflet-bar" title="Add/Remove GPX Route">
+		<img src="images/add-remove-route.svg" alt="GPX Route">
 	</div>
 
 	<input type="file" id="gpx-file-input" accept=".gpx" style="display:none;">
@@ -239,38 +204,34 @@
 	</div>
 
 	<!-- ==================================================
-     Map Container
-     Main Leaflet map display.
-     ================================================== -->
+	     Map Container
+	     Main Leaflet map display.
+	     ================================================== -->
 
-    <div id="map"></div>
+	<div id="map"></div>
 
-    <div id="north-arrow">
-		<img src="images/north_arrow.svg"
-			 alt="North">
+	<div id="north-arrow">
+		<img src="images/north_arrow.svg" alt="North">
 	</div>
 
 	<!-- ==================================================
-     Photo Overlay
-     Display enlarged Munro photographs.
-     ================================================== -->
+	     Photo Overlay
+	     Display enlarged Munro photographs.
+	     ================================================== -->
 
-    <div id="photo-overlay">
-        <img id="overlay-image"
-             src=""
-             alt="">
-    </div>
+	<div id="photo-overlay">
+		<img id="overlay-image" src="" alt="">
+	</div>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+	<!-- ==================================================
+	     JavaScript Libraries and Application
+	     ================================================== -->
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.11.0/proj4.js"></script>
-
-    <script src="https://unpkg.com/proj4leaflet@1.0.2/src/proj4leaflet.js"></script>
-	
+	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.11.0/proj4.js"></script>
+	<script src="https://unpkg.com/proj4leaflet@1.0.2/src/proj4leaflet.js"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-gpx/1.7.0/gpx.min.js"></script>
-
-    <script src="js/app.js?v=12"></script>
+	<script src="js/app.js?v=14"></script>
 
 </body>
-
 </html>
