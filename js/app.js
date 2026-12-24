@@ -129,43 +129,6 @@ function createTriangleIcon(colour) {
 }
 
 // =====================================================
-// Future enhancement:
-// Experimental triangular selection halos.
-// =====================================================
-
-/*function createSelectionTriangleIcon() {
-
-    return L.divIcon({
-        className: '',
-        html: `
-            <div style="
-                width:0;
-                height:0;
-                border-left:12px solid transparent;
-                border-right:12px solid transparent;
-                border-bottom:20px solid #ffff00;
-                position:relative;
-            ">
-                <div style="
-                    position:absolute;
-                    left:-9px;
-                    top:4px;
-                    width:0;
-                    height:0;
-                    border-left:9px solid transparent;
-                    border-right:9px solid transparent;
-                    border-bottom:15px solid transparent;
-                ">
-                </div>
-            </div>
-        `,
-        iconSize: [24, 20],
-        iconAnchor: [12, 20]
-    });
-
-}*/
-
-// =====================================================
 // Create a custom tracking marker using a light blue
 // arrowhead with while outline symbol.
 // =====================================================
@@ -438,10 +401,6 @@ document.addEventListener('click', function (e) {
 				fillOpacity: 0
 			}).addTo(selectionLayer);
 
-			/*L.marker(latlng, {
-				icon: createSelectionTriangleIcon(),
-				interactive: false
-			}).addTo(selectionLayer);*/
 		});
 
 		selectionLayer.addTo(map);
@@ -481,10 +440,6 @@ document.addEventListener('click', function (e) {
 				fillOpacity: 0
 			}).addTo(selectionLayer);
 
-			/*L.marker(latlng, {
-				icon: createSelectionTriangleIcon(),
-				interactive: false
-			}).addTo(selectionLayer);*/
 		});
 
 		selectionLayer.addTo(map);
@@ -1021,7 +976,6 @@ function recordRoutePosition(position) {
 			return;
 		}
 
-
         // Detect recording interruptions
         if (timeGap > MAX_RECORDING_GAP_MS) {
             newSegment = true;
@@ -1175,17 +1129,8 @@ document.getElementById('track-button').addEventListener('click', function () {
 
 				console.log('Bearing:', Math.round(currentBearing));
 				console.log('Tracking update:', position.coords.latitude, position.coords.longitude);
-
-				/*fetchElevation(
-					position.coords.latitude,
-					position.coords.longitude
-				)
-				.then(elevation => {
-					currentElevation = elevation;*/
-
 				updateTrackingDisplay(latlng, position.coords.accuracy);
 
-				/*});*/
 			},
 			function (error) {
 				console.error('Tracking error:', error.message);
