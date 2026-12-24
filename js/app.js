@@ -693,6 +693,7 @@ document.getElementById('locate-button').addEventListener('click', function () {
     });
 });
 
+// Location and live tracking state
 let locationMarker;
 let accuracyCircle;
 let currentElevation = null;
@@ -700,12 +701,16 @@ let trackingActive = false;
 let watchId = null;
 let previousLatLng = null;
 let currentBearing = 0;
+
+// GPS route recording state
 let routeRecordingActive = false;
 let recordedTrack = [];
 let recordedRouteLine = null;
 const MAX_RECORDING_GAP_MS = 60000;
 const MIN_RECORDING_INTERVAL_MS = 3000;
 let recordedSegments = [];
+
+// Screen Wake Lock state
 let recordingWakeLock = null;
 let recordingWakeLockRequest = null;
 let recordingKeepScreenAwake = false;
@@ -960,18 +965,6 @@ function calculateBearing(start, end) {
 // =====================================================
 
 function updateTrackingDisplay(latlng, accuracy) {
-	let markerRadius; //remove if not used
-
-	if (accuracy <= 10) {
-		markerRadius = 6;
-	} else if (accuracy <= 20) {
-		markerRadius = 8;
-	} else if (accuracy <= 50) {
-		markerRadius = 10;
-	} else {
-		markerRadius = 12;
-	}
-
 	if (locationMarker) {
 		map.removeLayer(locationMarker);
 	}
@@ -1173,17 +1166,6 @@ document.getElementById('track-button').addEventListener('click', function () {
 		watchId = navigator.geolocation.watchPosition(
 			function (position) {
 				const latlng = L.latLng(position.coords.latitude, position.coords.longitude);
-				
-				// investigate///////////////
-				if (routeRecordingActive) {
-					recordedTrack.push({
-						lat: position.coords.latitude,
-						lon: position.coords.longitude,
-						timestamp: new Date().toISOString()
-					});
-					console.log('Recorded points:', recordedTrack.length);
-				}
-				//////////////////////////////
 
 				if (previousLatLng) {
 					currentBearing = calculateBearing(previousLatLng, latlng);
