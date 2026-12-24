@@ -1,4 +1,11 @@
 // =====================================================
+// JT's Munros - Main Application
+// Map initialisation, Munro data and application controls.
+// Functionality is being separated into related JS files.
+// =====================================================
+
+
+// =====================================================
 // British National Grid (EPSG:27700)
 // Define the coordinate reference system used by
 // Ordnance Survey raster mapping.
@@ -41,7 +48,6 @@ L.control.scale({imperial: false}).addTo(map);
 let munroLayer;
 let munroData;
 let selectionLayer;
-let gpxLayer = null;
 
 // =====================================================
 // Ordnance Survey Leisure Mapping
@@ -581,61 +587,6 @@ document.getElementById('help-button').addEventListener('click', function () {
 
 document.getElementById('help-close').addEventListener('click', function () {
     document.getElementById('help-panel').style.display = 'none';
-});
-
-// =====================================================
-// GPX Route Control
-// Test for click on GPX Button
-// =====================================================
-
-document.getElementById('gpx-button').addEventListener('click', function () {
-	
-    if (gpxLayer) {
-        map.removeLayer(gpxLayer);
-        gpxLayer = null;
-        return;
-    }
-	
-    document.getElementById('gpx-file-input').click();
-});
-
-// =====================================================
-// GPX Route Import
-// Read a selected GPX file and display its route on the map.
-// Preserve separate track segments and zoom to route extent.
-// =====================================================
-
-document.getElementById('gpx-file-input').addEventListener('change', function () {
-	const file = this.files[0];
-	const reader = new FileReader();
-
-	reader.onload = function (e) {
-		console.log('GPX file read successfully');
-
-		gpxLayer = new L.GPX(e.target.result, {
-			async: true,
-			gpx_options: {
-				joinTrackSegments: false
-			},
-			marker_options: {
-				iconSize: [16, 22],
-				iconAnchor: [8, 22]
-			},
-			polyline_options: {
-				color: '#cc00cc',
-				weight: 5,
-				opacity: 0.7
-			}
-		});
-
-		gpxLayer.on('loaded', function (e) {
-			map.fitBounds(e.target.getBounds());
-		});
-
-		gpxLayer.addTo(map);
-	};
-
-	reader.readAsText(file);
 });
 
 // =====================================================

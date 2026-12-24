@@ -1,8 +1,15 @@
 // =====================================================
-// OSGM15 elevation correction grid
+// OSGM15 Elevation Correction
+// Loads the OSGM15 grid and provides height corrections
+// for converting GPS ellipsoidal elevations to ODN.
 // =====================================================
 
 let osgm15Grid = null;
+
+
+// =====================================================
+// Load OSGM15 Grid
+// =====================================================
 
 async function loadOSGM15() {
 	try {
