@@ -551,20 +551,7 @@ document.getElementById('help-close').addEventListener('click', function () {
     document.getElementById('help-panel').style.display = 'none';
 });
 
-// =====================================================
-// Locate Me
-// Store and display the user's location and accuracy.
-// =====================================================
-
-document.getElementById('locate-button').addEventListener('click', function () {
-    map.locate({setView: true, maxZoom: 8, enableHighAccuracy: true
-    });
-});
-
-// Location and live tracking state
-let locationMarker;
-let accuracyCircle;
-let currentElevation = null;
+// Live tracking state
 let trackingActive = false;
 let watchId = null;
 let previousLatLng = null;
@@ -650,35 +637,6 @@ const mwisForecastUrls = {
 	'Cairngorms NP and Monadhliath': 'https://www.mwis.org.uk/forecasts/scottish/cairngorms-np-and-monadhliath',
 	'Southeastern Highlands': 'https://www.mwis.org.uk/forecasts/scottish/southeastern-highlands'
 };
-
-// =====================================================
-// Update Location Display
-// =====================================================
-
-function updateLocationDisplay(latlng, accuracy) {
-	
-    if (locationMarker) {
-        map.removeLayer(locationMarker);
-    }
-	
-    if (accuracyCircle) {
-        map.removeLayer(accuracyCircle);
-    }
-	
-    locationMarker = L.marker(latlng)
-        .addTo(map)
-        .bindPopup('<strong>Your Location</strong><br>' +
-			(currentElevation !== null ? 'Elevation: ' + currentElevation + 
-			' m<br>' : '') + 'Accuracy: ' + Math.round(accuracy) + ' m'
-	);
-
-    accuracyCircle = L.circle(latlng, {
-        radius: accuracy,
-        color: '#136aec',
-        fillColor: '#136aec',
-        fillOpacity: 0.15
-    }).addTo(map);
-}
 
 // =====================================================
 // Get Elevation for Current Location from Open-Meteo
@@ -895,20 +853,6 @@ function saveRecordedTrackGPX() {
 
 	console.log('GPX exported:', recordedTrack.length, 'track points');
 }
-
-// =====================================================
-// Location Found
-// Display the user's position and an accuracy circle.
-// =====================================================
-
-map.on('locationfound', function (e) {
-    fetchElevation(e.latlng.lat, e.latlng.lng)
-		.then(elevation => {
-			currentElevation = elevation;
-			updateLocationDisplay(e.latlng, e.accuracy);
-			locationMarker.openPopup();
-		});
-});
 
 // =====================================================
 // Track Me Button
