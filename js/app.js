@@ -40,6 +40,7 @@ const urlParams = new URLSearchParams(window.location.search);
 const requestedMunro = urlParams.get('munro');
 
 map.setView([57.0, -4.5], 7);
+addBasemap(map);
 
 // Add metric scale bar.
 L.control.scale({imperial: false}).addTo(map);
@@ -48,25 +49,6 @@ L.control.scale({imperial: false}).addTo(map);
 let munroLayer;
 let munroData;
 let selectionLayer;
-
-// =====================================================
-// Ordnance Survey Leisure Mapping
-// Main JT's Munros basemap using native EPSG:27700
-// raster tiles from the OS Maps API.
-// =====================================================
-
-//const apiKey = 'O603GS9fvFwp8iZwjWaqP3F046JgpPTl'; //WLC
-const apiKey = 'R6aU3Vv1jfZeyZJuACUnDW6maAeJRo9B'; //JT
-
-L.tileLayer(
-    `https://api.os.uk/maps/raster/v1/zxy/Leisure_27700/{z}/{x}/{y}.png?key=${apiKey}`,
-    {
-        attribution:
-            '&copy; Crown copyright and database rights ' +
-            new Date().getFullYear() +  ' Ordnance Survey',
-        maxZoom: 9
-    }
-).addTo(map);
 
 // =====================================================
 // Alternative OpenStreetMap Basemap
