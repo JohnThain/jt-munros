@@ -10,7 +10,10 @@
 // Grid coordinate system. Max zoom level is 9, OSM is 13
 // =====================================================
 
-const map = L.map('map', {crs: crs, maxZoom: 9});
+const map = L.map('map', {
+    crs: basemaps[activeBasemap].crs,
+    maxZoom: basemaps[activeBasemap].maxZoom
+});
 
 // Share-link support.
 const urlParams = new URLSearchParams(window.location.search);
@@ -149,7 +152,7 @@ function loadMunros() {
 				
 				// Convert British National Grid coordinates
 				// to Leaflet latitude/longitude.
-				const latlng = map.options.crs.unproject(L.point(coords[0],coords[1]));
+				const latlng = crs.unproject(L.point(coords[0], coords[1]));
 				bounds.extend(latlng);
 				const colour = getMarkerColour(feature);
 				const marker = L.marker(latlng, {
@@ -357,7 +360,7 @@ document.addEventListener('click', function (e) {
 
 		matches.forEach(feature => {
 			const coords = feature.geometry.coordinates;
-			const latlng = map.options.crs.unproject(L.point(coords[0], coords[1]));
+			const latlng = crs.unproject(L.point(coords[0], coords[1]));
 
 			L.circleMarker(latlng, {
 				radius: 12,
@@ -374,7 +377,7 @@ document.addEventListener('click', function (e) {
 		const bounds = L.latLngBounds();
 		matches.forEach(feature => {
 			const coords = feature.geometry.coordinates;
-			const latlng = map.options.crs.unproject(L.point(coords[0], coords[1]));
+			const latlng = crs.unproject(L.point(coords[0], coords[1]));
 			bounds.extend(latlng);
 		});
 
@@ -396,7 +399,7 @@ document.addEventListener('click', function (e) {
 
 		matches.forEach(feature => {
 			const coords = feature.geometry.coordinates;
-			const latlng = map.options.crs.unproject(L.point(coords[0], coords[1]));
+			const latlng = crs.unproject(L.point(coords[0], coords[1]));
 
 			L.circleMarker(latlng, {
 				radius: 12,
@@ -413,7 +416,7 @@ document.addEventListener('click', function (e) {
 		const bounds = L.latLngBounds();
 		matches.forEach(feature => {
 			const coords = feature.geometry.coordinates;
-			const latlng = map.options.crs.unproject(L.point(coords[0], coords[1]));
+			const latlng = crs.unproject(L.point(coords[0], coords[1]));
 			bounds.extend(latlng);
 		});
 
@@ -439,7 +442,7 @@ document.addEventListener('click', function (e) {
 
 		matches.forEach(feature => {
 			const coords = feature.geometry.coordinates;
-			const latlng = map.options.crs.unproject(L.point(coords[0], coords[1]));
+			const latlng = crs.unproject(L.point(coords[0], coords[1]));
 
 			L.circleMarker(latlng, {
 				radius: 12,
@@ -456,13 +459,13 @@ document.addEventListener('click', function (e) {
 
 		matches.forEach(feature => {
 			const coords = feature.geometry.coordinates;
-			const latlng = map.options.crs.unproject(L.point(coords[0], coords[1]));
+			const latlng = crs.unproject(L.point(coords[0], coords[1]));
 			bounds.extend(latlng);
 		});
 
 		if (observerFeature) {
 			const coords = observerFeature.geometry.coordinates;
-			const observerLatLng = map.options.crs.unproject(L.point(coords[0], coords[1]));
+			const observerLatLng = crs.unproject(L.point(coords[0], coords[1]));
 
 			L.circleMarker(observerLatLng, {
 				radius: 14,

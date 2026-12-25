@@ -27,15 +27,49 @@ const crs = new L.Proj.CRS(
 // Ordnance Survey Maps API key.
 const apiKey = 'R6aU3Vv1jfZeyZJuACUnDW6maAeJRo9B'; //JT
 
-// Ordnance Survey Leisure mapping.
+// =====================================================
+// Basemap Configuration
+// Select the active basemap and its map settings.
+// =====================================================
+
+// Available basemaps:
+// 'osLeisure'     - Ordnance Survey Leisure (EPSG:27700)
+// 'openStreetMap' - OpenStreetMap (EPSG:3857)
+
+const activeBasemap = 'osLeisure';
+//const activeBasemap = 'openStreetMap';
+
+const basemaps = {
+    osLeisure: {
+        crs: crs,
+        maxZoom: 9,
+        tileUrl:
+            `https://api.os.uk/maps/raster/v1/zxy/Leisure_27700/{z}/{x}/{y}.png?key=${apiKey}`,
+        attribution:
+            '&copy; Crown copyright and database rights ' +
+            new Date().getFullYear() + ' Ordnance Survey'
+    },
+
+    openStreetMap: {
+        crs: L.CRS.EPSG3857,
+        maxZoom: 19,
+        tileUrl:
+            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        attribution:
+            '&copy; OpenStreetMap contributors'
+    }
+};
+
+// =====================================================
+// Add Selected Basemap
+// Load the tile layer defined by the active configuration.
+// =====================================================
+
 function addBasemap(map) {
-    L.tileLayer(
-        `https://api.os.uk/maps/raster/v1/zxy/Leisure_27700/{z}/{x}/{y}.png?key=${apiKey}`,
-        {
-            attribution:
-                '&copy; Crown copyright and database rights ' +
-                new Date().getFullYear() + ' Ordnance Survey',
-            maxZoom: 9
-        }
-    ).addTo(map);
+    const config = basemaps[activeBasemap];
+
+    L.tileLayer(config.tileUrl, {
+        attribution: config.attribution,
+        maxZoom: config.maxZoom
+    }).addTo(map);
 }
