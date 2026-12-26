@@ -6,8 +6,8 @@
 
 // =====================================================
 // Map Initialisation
-// Create the Leaflet map using the British National
-// Grid coordinate system. Max zoom level is 9, OSM is 13
+// Create the Leaflet map using the CRS and zoom limits
+// defined by the selected basemap in basemaps.js.
 // =====================================================
 
 const map = L.map('map', {
@@ -520,24 +520,3 @@ const mwisForecastUrls = {
 	'Cairngorms NP and Monadhliath': 'https://www.mwis.org.uk/forecasts/scottish/cairngorms-np-and-monadhliath',
 	'Southeastern Highlands': 'https://www.mwis.org.uk/forecasts/scottish/southeastern-highlands'
 };
-
-// =====================================================
-// Get Elevation for Current Location from Open-Meteo
-// =====================================================
-
-async function fetchElevation(lat, lon) {
-	try {
-		const response = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lon}`);
-		const data = await response.json();
-
-		if (!response.ok || !data.elevation || data.elevation.length === 0) {
-			return null;
-		}
-
-		return Math.round(data.elevation[0]);
-
-	} catch (error) {
-		console.error('Elevation lookup failed:', error);
-		return null;
-	}
-}

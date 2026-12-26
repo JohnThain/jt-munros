@@ -173,6 +173,27 @@ document.getElementById('track-button').addEventListener('click', function () {
 });
 
 // =====================================================
+// Get Elevation for Current Location from Open-Meteo
+// =====================================================
+
+async function fetchElevation(lat, lon) {
+	try {
+		const response = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lon}`);
+		const data = await response.json();
+
+		if (!response.ok || !data.elevation || data.elevation.length === 0) {
+			return null;
+		}
+
+		return Math.round(data.elevation[0]);
+
+	} catch (error) {
+		console.error('Elevation lookup failed:', error);
+		return null;
+	}
+}
+
+// =====================================================
 // Location Found
 // Display the user's position and an accuracy circle.
 // =====================================================
