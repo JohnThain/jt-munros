@@ -1,7 +1,7 @@
 // =====================================================
 // JT's Munros - Main Application
-// Map initialisation, Munro data and application controls.
-// Functionality is being separated into related JS files.
+// Map initialisation, Munro data, intervisibility,
+// search and application controls.
 // =====================================================
 
 // =====================================================
@@ -25,10 +25,12 @@ addBasemap(map);
 // Add metric scale bar.
 L.control.scale({imperial: false}).addTo(map);
 
-// Layer used to store all Munro markers.
+// Munro data and map layer state.
 let munroLayer;
 let munroData;
 let selectionLayer;
+let sharedMunroMarker = null;
+let intervisibilityData = {};
 
 // =====================================================
 // Marker Styling
@@ -90,8 +92,6 @@ function munroToSlug(name) {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '');
 }
-
-let sharedMunroMarker = null;
 
 // =====================================================
 // Load Munro Dataset
@@ -260,8 +260,6 @@ function loadMunros() {
 			console.error('Failed to load munros.geojson', error);
 		});
 	}
-	
-let intervisibilityData = {};
 
 // =====================================================
 // Load Intervisibility data calculated in QGIS using 
@@ -302,141 +300,103 @@ map.on('click', function () {
 });
 
 // =====================================================
+// Highlight Selected Munros
+// Display matching summits and zoom to their extent.
+// Optionally highlight an observer summit in red.
+// =====================================================
+
+function highlightSelectedMunros(matches, padding = [20, 20], observerFeature = null) {
+    if (selectionLayer) {
+        map.removeLayer(selectionLayer);
+    }
+
+    selectionLayer = L.layerGroup();
+    const bounds = L.latLngBounds();
+
+    // Highlight matching Munros.
+    matches.forEach(feature => {
+        const coords = feature.geometry.coordinates;
+        const latlng = crs.unproject(L.point(coords[0], coords[1]));
+
+        L.circleMarker(latlng, {
+            radius: 12,
+            color: '#ffff00',
+            weight: 3,
+            fillOpacity: 0
+        }).addTo(selectionLayer);
+
+        bounds.extend(latlng);
+    });
+
+    // Highlight the observer Munro when provided.
+    if (observerFeature) {
+        const coords = observerFeature.geometry.coordinates;
+        const observerLatLng = crs.unproject(L.point(coords[0], coords[1]));
+
+        L.circleMarker(observerLatLng, {
+            radius: 14,
+            color: '#ff0000',
+            weight: 4,
+            fillOpacity: 0
+        }).addTo(selectionLayer);
+
+        bounds.extend(observerLatLng);
+    }
+
+    selectionLayer.addTo(map);
+    map.closePopup();
+
+    if (bounds.isValid()) {
+        map.fitBounds(bounds, {padding: padding});
+    }
+
+    return bounds;
+}
+
+// =====================================================
 // SMC Section/MWIS Area/Intervisibility hyperlink clicked.
 // =====================================================
 
 document.addEventListener('click', function (e) {
 
 	if (e.target.classList.contains('smc-section-link')) {
-		if (selectionLayer) {
-			map.removeLayer(selectionLayer);
-		}
-
 		e.preventDefault();
+
 		const section = e.target.dataset.section;
 		const matches = munroData.features.filter(f => f.properties.section_name === section);
-		selectionLayer = L.layerGroup();
 
-		matches.forEach(feature => {
-			const coords = feature.geometry.coordinates;
-			const latlng = crs.unproject(L.point(coords[0], coords[1]));
+		highlightSelectedMunros(matches);
 
-			L.circleMarker(latlng, {
-				radius: 12,
-				color: '#ffff00',
-				weight: 3,
-				fillOpacity: 0
-			}).addTo(selectionLayer);
-
-		});
-
-		selectionLayer.addTo(map);
-		map.closePopup();
-
-		const bounds = L.latLngBounds();
-		matches.forEach(feature => {
-			const coords = feature.geometry.coordinates;
-			const latlng = crs.unproject(L.point(coords[0], coords[1]));
-			bounds.extend(latlng);
-		});
-
-		map.fitBounds(bounds, {padding: [20, 20]});
 		console.log('SMC:', section, 'Matches:', matches.length);
 	}
 
 	if (e.target.classList.contains('mwis-area-link')) {
-		if (selectionLayer) {
-			map.removeLayer(selectionLayer);
-		}
-
 		e.preventDefault();
-		map.closePopup();
 
 		const area = e.target.dataset.area;
 		const matches = munroData.features.filter(f => f.properties.mwis_area === area);
-		selectionLayer = L.layerGroup();
 
-		matches.forEach(feature => {
-			const coords = feature.geometry.coordinates;
-			const latlng = crs.unproject(L.point(coords[0], coords[1]));
+		highlightSelectedMunros(matches);
 
-			L.circleMarker(latlng, {
-				radius: 12,
-				color: '#ffff00',
-				weight: 3,
-				fillOpacity: 0
-			}).addTo(selectionLayer);
-
-		});
-
-		selectionLayer.addTo(map);
-		map.closePopup();
-
-		const bounds = L.latLngBounds();
-		matches.forEach(feature => {
-			const coords = feature.geometry.coordinates;
-			const latlng = crs.unproject(L.point(coords[0], coords[1]));
-			bounds.extend(latlng);
-		});
-
-		map.fitBounds(bounds, {padding: [20, 20]});
 		console.log('MWIS:', area, 'Matches:', matches.length);
 	}
 
 	if (e.target.classList.contains('visibility-link')) {
+		e.preventDefault();
 
 		const observerId = e.target.dataset.id;
 		const visibleIds = intervisibilityData[observerId].visible;
 
-		if (selectionLayer) {
-			map.removeLayer(selectionLayer);
-		}
+		const matches = munroData.features.filter(f =>
+			visibleIds.includes(f.properties.id)
+		);
 
-		e.preventDefault();
-		map.closePopup();
+		const observerFeature = munroData.features.find(f =>
+			f.properties.id == observerId
+		);
 
-		const matches = munroData.features.filter(f => visibleIds.includes(f.properties.id));
+		highlightSelectedMunros(matches, [0, 0], observerFeature);
 
-		selectionLayer = L.layerGroup();
-
-		matches.forEach(feature => {
-			const coords = feature.geometry.coordinates;
-			const latlng = crs.unproject(L.point(coords[0], coords[1]));
-
-			L.circleMarker(latlng, {
-				radius: 12,
-				color: '#ffff00',
-				weight: 3,
-				fillOpacity: 0
-			}).addTo(selectionLayer);
-		});
-
-		selectionLayer.addTo(map);
-
-		const observerFeature = munroData.features.find(f => f.properties.id == observerId);
-		const bounds = L.latLngBounds();
-
-		matches.forEach(feature => {
-			const coords = feature.geometry.coordinates;
-			const latlng = crs.unproject(L.point(coords[0], coords[1]));
-			bounds.extend(latlng);
-		});
-
-		if (observerFeature) {
-			const coords = observerFeature.geometry.coordinates;
-			const observerLatLng = crs.unproject(L.point(coords[0], coords[1]));
-
-			L.circleMarker(observerLatLng, {
-				radius: 14,
-				color: '#ff0000',
-				weight: 4,
-				fillOpacity: 0
-			}).addTo(selectionLayer);
-
-			bounds.extend(observerLatLng);
-		}
-
-		map.fitBounds(bounds);
 		console.log('Observer:', observerId, 'Matches:', matches.length);
 	}
 });
