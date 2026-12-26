@@ -510,13 +510,6 @@ document.getElementById('help-close').addEventListener('click', function () {
     document.getElementById('help-panel').style.display = 'none';
 });
 
-// Reacquire wake lock when returning to the page
-document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && routeRecordingActive) {
-        requestRecordingWakeLock();
-    }
-});
-
 // =====================================================
 // MWIS Forecast URLs
 // =====================================================

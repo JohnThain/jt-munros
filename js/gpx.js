@@ -158,6 +158,13 @@ function releaseRecordingWakeLock() {
     }
 }
 
+// Reacquire wake lock when returning to the page
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && routeRecordingActive) {
+        requestRecordingWakeLock();
+    }
+});
+
 // =====================================================
 // Save Recorded Track as GPX
 // =====================================================
