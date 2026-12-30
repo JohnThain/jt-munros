@@ -19,7 +19,8 @@ const map = L.map('map', {
 const urlParams = new URLSearchParams(window.location.search);
 const requestedMunro = urlParams.get('munro');
 
-map.setView([57.0, -4.5], 7);
+//map.setView([57.0, -4.5], 7);
+map.setView([56.80, -5.00], 12);
 addBasemap(map);
 
 // Add metric scale bar.
@@ -247,8 +248,16 @@ function loadMunros() {
 			munroLayer.addTo(map);
 
 			if (sharedMunroMarker) {
-				map.setView(sharedMunroMarker.getLatLng(), 7);
+				map.setView(
+					sharedMunroMarker.getLatLng(),
+					activeBasemap === 'customBenNevis' ? 13 : 7
+				);
 				sharedMunroMarker.openPopup();
+
+			} else if (activeBasemap === 'customBenNevis') {
+				// Centre the experimental basemap on Ben Nevis.
+				map.setView([56.7969, -5.0036], 13);
+
 			} else {
 				// Zoom map to show all Munros.
 				map.fitBounds(bounds);

@@ -36,8 +36,9 @@ const apiKey = 'R6aU3Vv1jfZeyZJuACUnDW6maAeJRo9B'; //JT
 // 'osLeisure'     - Ordnance Survey Leisure (EPSG:27700)
 // 'openStreetMap' - OpenStreetMap (EPSG:3857)
 
-const activeBasemap = 'osLeisure';
+//const activeBasemap = 'osLeisure';
 //const activeBasemap = 'openStreetMap';
+const activeBasemap = 'customBenNevis';
 
 const basemaps = {
     osLeisure: {
@@ -57,7 +58,20 @@ const basemaps = {
             'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
         attribution:
             '&copy; OpenStreetMap contributors'
-    }
+    },
+	
+	customBenNevis: {
+		crs: L.CRS.EPSG3857,
+		minZoom: 11,
+		maxZoom: 14,
+		maxNativeZoom: 13,
+		tileUrl:
+			'tiles/ben-nevis/{z}/{x}/{y}.png',
+		attribution:
+			'&copy; OpenStreetMap contributors | ' +
+			'&copy; Crown copyright and database rights ' +
+			new Date().getFullYear() + ' Ordnance Survey'
+	}
 };
 
 // =====================================================
@@ -70,6 +84,8 @@ function addBasemap(map) {
 
     L.tileLayer(config.tileUrl, {
         attribution: config.attribution,
-        maxZoom: config.maxZoom
+        minZoom: config.minZoom,
+		maxZoom: config.maxZoom,
+		maxNativeZoom: config.maxNativeZoom
     }).addTo(map);
 }
